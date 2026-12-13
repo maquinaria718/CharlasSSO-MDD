@@ -1,6 +1,6 @@
 // Charlas SSO - MDD: permite instalar la app y abrirla aunque no haya señal.
-const CACHE = "charlas-mdd-v3";
-const BASE = ["./", "./index.html", "./manifest.webmanifest", "./iconos/icon-192.png", "./iconos/icon-512.png", "./iconos/apple-touch-icon.png", "./portada.png"];
+const CACHE = "charlas-mdd-v8";
+const BASE = ["./", "./index.html", "./manifest.webmanifest", "./iconos/icon-192.png", "./iconos/icon-512.png", "./iconos/apple-touch-icon.png", "./portada.png", "./iconos/icon-maskable-512.png", "./fondos/v0.jpg"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
