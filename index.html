@@ -339,6 +339,7 @@ html{font-size:109%}
 .note{font-size:.95rem}
 
 .tag-lugar{font-size:1.12rem !important;padding:9px 14px !important}
+.tag-tareas{margin-top:10px;font-size:1.12rem;font-weight:600}.tag-tareas b{display:inline-block;background:var(--navy);color:#fff;border-radius:8px;padding:3px 10px;margin:0 2px;letter-spacing:.03em}
 </style>
 </head>
 <body><div id="fondo" aria-hidden="true"></div>
@@ -1562,11 +1563,13 @@ function vHoy(){
   if(dia===0) h+=vPrevia(); else if(dia===6&&!ui.weekday&&!hayTurnos()) h+=vSabado(); else h+=vDiaNormal(dia===6&&!hayTurnos());
   return `<div class="stack">${h}</div>`;
 }
-function tagCard(n,por,sub,acciones,lugar){
+function tareasDe(fe){ return pymd(fe||today).getDay()===1?["ATS","PDT"]:["PDT"]; }
+function tagCard(n,por,sub,acciones,lugar,fe){
+  const tr=tareasDe(fe);
   return `<article class="tag" aria-label="Turno de la charla ${pad(n)}">
    <div class="tag-head"><span>Charla de hoy</span><span>Faltan ${pendientes().length} de ${TOTAL}</span></div>
    <div class="tag-body"><div class="tag-num">${pad(n)}</div><div class="tag-lbl">Tema</div><div class="tag-tema">${esc(temaDe(n))}</div></div>
-   <div class="tag-who"><div class="tag-lbl">Le toca a</div><div class="tag-name">${esc(por||"Sin responsable asignado")}</div>${sub?`<div class="tag-sub">${sub}</div>`:""}<div class="tag-lugar">📍 Esta semana nos reunimos en <b>${esc(lugar||lugarDe(today))}</b></div></div>
+   <div class="tag-who"><div class="tag-lbl">Le toca a</div><div class="tag-name">${esc(por||"Sin responsable asignado")}</div>${sub?`<div class="tag-sub">${sub}</div>`:""}<div class="tag-tareas">También le toca: ${tr.map(t=>`<b>${t}</b>`).join(" y ")}</div><div class="tag-lugar">📍 Esta semana nos reunimos en <b>${esc(lugar||lugarDe(today))}</b></div></div>
    <div class="tag-actions">${acciones}</div></article>`;
 }
 function panelFoto(f){
@@ -1649,7 +1652,7 @@ function vPrevia(){
     if(pn) nocheTxt=`<section class="card"><h3>🌙 Grupo de noche · ${fDia(fe)}</h3><p>Charla <b>${pad(pn.n)} · ${esc(temaDe(pn.n))}</b>${quienN?`, la da <b>${esc(corto(quienN))}</b>`:""}${lugarNoche?` en <b>${esc(lugarNoche(fe))}</b>`:""}.</p></section>`; }
   const acc=`<p class="wide note" style="margin:0">📷 El ${fDia(fe)} aquí aparece el botón para agregar la foto. Mientras tanto ya pueden ver la hoja, el resumen y las preguntas.</p><button class="btn navy" data-act="timer" data-s="300" data-l="Charla ${pad(n)}">Cronómetro 5 min</button>`;
   return `<div class="banner"><p style="margin:0"><b>Hoy no hay charla.</b> Así queda lista la del ${fDia(fe)}:</p></div>`
-    +tagCard(n,pr.por,`Le toca el ${fDia(fe)}`,acc,lugarDe(fe)).replace("Charla de hoy","Próxima charla · "+fDia(fe))
+    +tagCard(n,pr.por,`Le toca el ${fDia(fe)}`,acc,lugarDe(fe),fe).replace("Charla de hoy","Próxima charla · "+fDia(fe))
     +nocheTxt+docCharla(n,"c"+n)+grupo(n,"pv"+n);
 }
 function vDomingoTxt(){
