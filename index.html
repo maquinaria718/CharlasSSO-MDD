@@ -2202,14 +2202,15 @@ async function componerOtro(f,tv){
     cumbre(W-M-190,y0+40,210,.9);
     bloqueInfo(ctx,f,M,y0+40,W-M*2-200,oscuro);
     pieLema(ctx,W,H,PIE,OR0,"#fff");
-  } else if(tv===1){ // Foto grande, sin oscurecer
-    ctx.fillStyle=NV0; ctx.fillRect(0,0,W,H);
-    const ph=altoFoto(img,W,700,900); fotoEntera(ctx,img,0,0,W,ph);
-    ctx.fillStyle="rgba(22,42,54,.82)"; rrect(ctx,24,24,W-48,84,42); ctx.fill(); cabecera(24,84,false);
-    const y0=ph; ctx.fillStyle=OR0; ctx.beginPath(); ctx.moveTo(0,y0); ctx.lineTo(W/2,y0+34); ctx.lineTo(W,y0); ctx.lineTo(W,y0+12); ctx.lineTo(W/2,y0+46); ctx.lineTo(0,y0+12); ctx.closePath(); ctx.fill();
-    cumbre(W-M-170,H-PIE-260,240,.95);
-    bloqueInfo(ctx,f,M,y0+70,W-M*2-180,oscuro);
-    pieLema(ctx,W,H,PIE,OR0,"#fff");
+  } else if(tv===1){ // Naranja
+    ctx.fillStyle=OR0; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=NV0; ctx.fillRect(0,0,W,104); cabecera(0,104,true);
+    const ph=altoFoto(img,W,640,820); fotoEntera(ctx,img,0,104,W,ph);
+    const y0=104+ph; ctx.fillStyle=NV0; ctx.fillRect(0,y0,W,10);
+    ctx.fillStyle="rgba(255,255,255,.10)"; for(let k=0;k<6;k++){ ctx.beginPath(); const xx=W-420+k*80; ctx.moveTo(xx,y0+10); ctx.lineTo(xx+60,y0+10); ctx.lineTo(xx+200,H-PIE); ctx.lineTo(xx+140,H-PIE); ctx.closePath(); ctx.fill(); }
+    cumbre(W-M-180,y0+44,220,1);
+    bloqueInfo(ctx,f,M,y0+44,W-M*2-200,{txt:"#fff",sub:"rgba(255,255,255,.85)",num:NV0});
+    pieLema(ctx,W,H,PIE,NV0,OR0);
   } else if(tv===2){ // Clara con marco
     ctx.fillStyle="#F2F0EC"; ctx.fillRect(0,0,W,H);
     if(mont){ ctx.globalAlpha=.3; const mh=mont.height*W/mont.width; ctx.drawImage(mont,0,H-PIE-mh,W,mh); ctx.globalAlpha=1; }
@@ -2221,31 +2222,31 @@ async function componerOtro(f,tv){
     cumbre(W-M-160,y0-10,200,.95);
     bloqueInfo(ctx,f,M,y0,W-M*2-180,{txt:NV0,sub:"#6B7780",num:OR0,box:true});
     pieLema(ctx,W,H,PIE,NV0,OR0);
-  } else if(tv===3){ // Corte diagonal
+  } else if(tv===3){ // Tarjeta blanca sobre el volcán
     fondoBanda(ctx,foto,0,0,W,H,NV0);
-    const ph=altoFoto(img,W,700,880);
-    ctx.save(); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(W,0); ctx.lineTo(W,ph-50); ctx.lineTo(0,ph); ctx.closePath(); ctx.clip(); fotoEntera(ctx,img,0,0,W,ph); ctx.restore();
-    ctx.fillStyle=OR0; ctx.beginPath(); ctx.moveTo(0,ph); ctx.lineTo(W,ph-50); ctx.lineTo(W,ph-32); ctx.lineTo(0,ph+18); ctx.closePath(); ctx.fill();
-    ctx.font=FC(800,42); const tw=Math.min(ctx.measureText(titulo).width,560);
-    ctx.fillStyle="rgba(22,42,54,.85)"; rrect(ctx,M-14,26,tw+170,80,40); ctx.fill();
-    if(est) ctx.drawImage(est,M,34,62,62); chevrones(ctx,M+72,51,30,OR0); ctx.fillStyle="#fff"; ctx.fillText(titulo,M+128,81,tw);
-    if(logo){const lh=48,lw=logo.width*lh/logo.height; ctx.fillStyle="rgba(22,42,54,.85)"; rrect(ctx,W-M-lw-30,26,lw+44,80,40); ctx.fill(); ctx.drawImage(logo,W-M-lw-8,42,lw,lh)}
-    cumbre(W-M-170,ph+40,220,.9);
-    bloqueInfo(ctx,f,M,ph+50,W-M*2-190,{...oscuro,outline:true});
-    pieLema(ctx,W,H,PIE,"rgba(0,0,0,0)",OR0); ctx.fillStyle=OR0; ctx.fillRect(W/2-70,H-PIE,140,4);
-  } else { // Barra lateral
-    ctx.fillStyle=NV0; ctx.fillRect(0,0,W,H);
-    const SB=140; fondoBanda(ctx,foto,0,0,SB,H-PIE,"#0F1F29"); ctx.fillStyle=OR0; ctx.fillRect(SB-6,0,6,H-PIE);
-    if(est){ctx.save();ctx.shadowColor=OR0;ctx.shadowBlur=24;ctx.drawImage(est,(SB-6-80)/2,30,80,80);ctx.restore()}
-    ctx.save(); ctx.translate(SB/2+12,H-PIE-230); ctx.rotate(-Math.PI/2); ctx.fillStyle="#fff"; ctx.font=FC(800,48); ctx.textAlign="left"; ctx.fillText(titulo,0,0); ctx.restore();
-    cumbre(6,H-PIE-190,170,1);
-    const X=SB+30, AW=W-X-M+26;
-    chevrones(ctx,X,44,30,OR0); ctx.fillStyle="#fff"; ctx.font=FC(800,40); ctx.fillText(cap(fCompleto(f.fecha)).toUpperCase(),X+56,72,AW-260);
-    if(logo){const lh=50,lw=logo.width*lh/logo.height; ctx.drawImage(logo,W-M-lw,36,lw,lh)}
+    cabecera(0,100,true);
+    const cx=36, cw=W-72, cy=110, ph=altoFoto(img,cw-32,600,760), ch=H-PIE-cy-30;
+    ctx.save(); ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=30; ctx.fillStyle="#fff"; rrect(ctx,cx,cy,cw,ch,26); ctx.fill(); ctx.restore();
+    ctx.save(); rrect(ctx,cx+16,cy+16,cw-32,ph,16); ctx.clip(); fotoEntera(ctx,img,cx+16,cy+16,cw-32,ph); ctx.restore();
+    ctx.fillStyle=OR0; ctx.beginPath(); ctx.moveTo(cx+16,cy+16+ph+18); ctx.lineTo(cx+16+220,cy+16+ph+18); ctx.lineTo(cx+16+200,cy+16+ph+28); ctx.lineTo(cx+16,cy+16+ph+28); ctx.closePath(); ctx.fill();
+    cumbre(cx+cw-200,cy+ph+50,200,1);
+    bloqueInfo(ctx,f,cx+40,cy+ph+60,cw-280,{txt:NV0,sub:"#6B7780",num:OR0,outline:true});
+    pieLema(ctx,W,H,PIE,OR0,"#fff");
+  } else { // Barra lateral naranja, zona clara
+    ctx.fillStyle="#F2F0EC"; ctx.fillRect(0,0,W,H);
+    const SB=140; ctx.fillStyle=OR0; ctx.fillRect(0,0,SB,H-PIE);
+    if(est){ctx.save();ctx.shadowColor="#fff";ctx.shadowBlur=18;ctx.drawImage(est,(SB-80)/2,30,80,80);ctx.restore()}
+    ctx.save(); ctx.translate(SB/2+16,H-PIE-230); ctx.rotate(-Math.PI/2); ctx.fillStyle="#fff"; ctx.font=FC(800,48); ctx.textAlign="left"; ctx.fillText(titulo,0,0); ctx.restore();
+    cumbre(4,H-PIE-190,170,1);
+    const X=SB+34, AW=W-X-M+20;
+    ctx.fillStyle=NV0; ctx.fillRect(SB,0,W-SB,110);
+    chevrones(ctx,X,40,30,OR0); ctx.fillStyle="#fff"; ctx.font=FC(800,40); ctx.fillText(cap(fCompleto(f.fecha)).toUpperCase(),X+56,68,AW-260);
+    if(logo){const lh=50,lw=logo.width*lh/logo.height; ctx.drawImage(logo,W-M-lw,30,lw,lh)}
     const pw=W-SB, ph=altoFoto(img,pw,600,800); fotoEntera(ctx,img,SB,110,pw,ph);
     ctx.fillStyle=OR0; ctx.fillRect(SB,110+ph,pw,8);
-    bloqueInfo(ctx,f,X,110+ph+44,AW,oscuro);
-    pieLema(ctx,W,H,PIE,OR0,"#fff");
+    if(mont){ ctx.globalAlpha=.25; const mh=mont.height*(W-SB)/mont.width; ctx.drawImage(mont,SB,H-PIE-mh,W-SB,mh); ctx.globalAlpha=1; }
+    bloqueInfo(ctx,f,X,110+ph+44,AW,{txt:NV0,sub:"#6B7780",num:OR0,box:true});
+    pieLema(ctx,W,H,PIE,NV0,"#fff");
   }
   return cv;
 }
