@@ -326,6 +326,12 @@ html{background:#F2F3F4}
 .card h3,.tag-lbl{color:var(--navy)}
 .card h3{text-transform:uppercase;letter-spacing:.02em}
 html[data-v="4"] .tag-head{background:var(--orange) !important;border-bottom:8px solid transparent;border-image:repeating-linear-gradient(-45deg,var(--navy) 0 12px,var(--orange) 12px 24px) 8}
+
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.calg b{font-size:.75rem;color:var(--muted)}
+.calg span{padding:7px 0;border-radius:8px;font-weight:600;color:var(--ink)}
+.calg span.reu{background:var(--orange);color:#fff}
+.calg span.hoy{outline:2px solid var(--navy)}
 </style>
 </head>
 <body><div id="fondo" aria-hidden="true"></div>
@@ -889,7 +895,7 @@ function listaMDD(){
     const ini0=cal[0].ini, cerca=(a,b)=>Math.abs(pymd(a)-pymd(b))<=6*86400000;
     const antes=L.filter(b=>b.ini<ymd(addD(pymd(ini0),-6)));
     let temas=L.filter(b=>!antes.includes(b));
-    const out=[...antes];
+    const out=[];
     cal.forEach(r=>{
       let b=temas.find(x=>cerca(x.ini,r.ini)); if(!b) b=temas.find(x=>x.periodo===r.periodo||/26-27/.test(x.periodo||""));
       if(b) temas=temas.filter(x=>x!==b);
@@ -1065,7 +1071,12 @@ async function revisarCarpeta(){
     DRV.estado=`Revisando la carpeta de ${fuente.tipo}…`; renderPronto();
     const idx=(await IDB.get("drv:idx"))||{files:{}};
     const vistos=new Set();
+    const prio={Turnos:0,Calendario:1,MDD:2,Charlas:3};
+    const numN=n=>{const m=String(n).match(/(\d+)\s*charlas/i);return m?+m[1]:0};
+    const hayActivo=fuente.archivos.some(x=>x.carpeta==="Charlas"&&numN(x.nombre)===TOTAL);
+    fuente.archivos.sort((a,b)=>(prio[a.carpeta]??9)-(prio[b.carpeta]??9));
     for(const f of fuente.archivos){
+      if(f.carpeta==="Charlas"&&hayActivo&&numN(f.nombre)&&numN(f.nombre)!==TOTAL){ vistos.add(f.id); continue; }
       vistos.add(f.id); const old=idx.files[f.id];
       if(old&&old.modificado===f.modificado) continue;
       DRV.estado=`Descargando «${f.nombre}»…`; renderPronto();
@@ -1075,6 +1086,7 @@ async function revisarCarpeta(){
       await IDB.put("drv:res:"+f.id,{carpeta:f.carpeta,nombre:f.nombre,data:res.data});
       idx.files[f.id]={modificado:f.modificado,carpeta:f.carpeta,nombre:f.nombre,pages:res.pages};
       await IDB.put("drv:idx",idx); nuevos++;
+      try{ await reconstruirDRV(); renderPronto(); }catch(e){}
     }
     Object.keys(idx.files).forEach(id=>{ if(!vistos.has(id)){ (idx.files[id].pages||[]).forEach(p=>{IDB.del("pag:"+p);delete PAG[p]}); IDB.del("drv:res:"+id); delete idx.files[id]; nuevos++; } });
     idx.ultima=new Date().toISOString(); idx.fuente=fuente.tipo; await IDB.put("drv:idx",idx);
@@ -1652,9 +1664,10 @@ function vInstalar(){
    ${pedirInstalar?`<button class="btn hot" style="width:100%" data-act="instalar">📲 Instalar CHARLAS-MDD</button>`:""}
    <p class="note" style="margin-top:10px"><b>Android (Chrome):</b> menú ⋮ → <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.<br><b>iPhone (Safari):</b> botón Compartir ⬆️ → <b>Agregar a inicio</b>.</p></section>`;
 }
+function avisoLeyendo(){ return ui.revisando&&DRV.estado?`<div class="banner"><p style="margin:0">⏳ ${esc(DRV.estado)}</p><p class="note" style="margin:4px 0 0">Solo la primera vez tarda un poco; después abre al instante.</p></div>`:"" }
 function vCharlas(){
   const seg=`<div class="seg segwide" role="group" aria-label="Qué ver">${[["hoy","Charla de hoy"],["todo","Programa completo"]].map(([k,l])=>`<button aria-pressed="${ui.cvista===k}" data-act="cvista" data-v="${k}">${l}</button>`).join("")}</div>`;
-  return `<div class="stack">${avisoLectura()}${seg}${ui.cvista==="hoy"?avisoInstalar()+avisoPuesta()+vHoy():vPrograma()}</div>`;
+  return `<div class="stack">${avisoLectura()}${avisoLeyendo()}${seg}${ui.cvista==="hoy"?avisoInstalar()+avisoPuesta()+vHoy():vPrograma()}</div>`;
 }
 function vPrograma(){
   const pend=pendientes(), first=pend[0]?.n; const pr=proyeccion();
@@ -1680,10 +1693,28 @@ function vPrograma(){
    ${fotos.length?`<section class="card"><h3>Últimas fotos enviadas</h3>${fotos.map(f=>`<button class="li" data-act="verFoto" data-id="${esc(f.id)}"><span class="n">${pad(f.n)}</span><span><div class="t">${esc(temaDe(f.n))}</div><div class="r">${esc(corto(f.por))} · ${fCorto(f.fecha)}</div></span><span class="st">Ver</span></button>`).join("")}</section>`:""}</div>`;
 }
 
+function calendarioMDD(){
+  const reu=DRV.calMDD||[]; const dia={}; reu.forEach(r=>r.dias.forEach(d=>dia[d]=r.n));
+  const ini=pymd(reu[0].dias[0]), fin=pymd(reu[reu.length-1].dias.slice(-1)[0]);
+  let h="", y=ini.getFullYear(), m=ini.getMonth();
+  while(new Date(y,m,1)<=fin){
+    const pri=new Date(y,m,1), dim=new Date(y,m+1,0).getDate();
+    let celdas=""; for(let i=0;i<pri.getDay();i++) celdas+=`<span></span>`;
+    for(let d=1;d<=dim;d++){const f=ymd(new Date(y,m,d)), r=dia[f]; celdas+=`<span class="${r?"reu":""} ${f===today?"hoy":""}" ${r?`title="Reunión ${r}"`:""}>${d}</span>`}
+    const nums=[...new Set(reu.filter(r=>r.dias.some(f=>pymd(f).getMonth()===m&&pymd(f).getFullYear()===y)).map(r=>r.n))];
+    h+=`<section class="card calm"><h3>${MES[m]} ${y}</h3><div class="calg"><b>D</b><b>L</b><b>M</b><b>M</b><b>J</b><b>V</b><b>S</b>${celdas}</div>${nums.length?`<p class="note" style="margin:8px 0 0">${nums.map(n=>`Reunión ${n}`).join(" · ")}</p>`:""}</section>`;
+    m++; if(m>11){m=0;y++}
+  }
+  return h;
+}
 function vMDD(){
   if(ui.mddIdx===null||ui.mddIdx>=MDDL.length) ui.mddIdx=mddActual();
   const cur=mddActual();
   const seg=`<div class="seg" role="group" aria-label="Vista">${[["semana","Esta semana"],["todo","Temario"],["cal","Calendario"]].map(([k,l])=>`<button aria-pressed="${ui.mddVista===k}" data-act="mddVista" data-v="${k}">${l}</button>`).join("")}</div>`;
+  if(ui.mddVista==="cal"&&DRV.calMDD&&DRV.calMDD.length){
+    return `<div class="stack"><div class="row" style="justify-content:space-between"><h2>Calendario</h2>${seg}</div>
+     <p class="note">${esc(DRV.calMDD[0].periodo||"Temporada 26-27")}: los días en naranja son las reuniones de Momento de Diálogo.</p>${calendarioMDD()}</div>`;
+  }
   if(ui.mddVista==="cal"){
     return `<div class="stack"><div class="row" style="justify-content:space-between"><h2>Calendario</h2>${seg}</div>
      <p class="note">Los días marcados son las reuniones de Momento de Diálogo.</p>${visor("cal",paginasCal(),"Calendario de reuniones")}</div>`;
@@ -1692,7 +1723,7 @@ function vMDD(){
     return `<div class="stack"><div class="row" style="justify-content:space-between"><h2>Momentos de Diálogo</h2>${seg}</div>
      <p class="note">${esc(periodosMDD().join(" · "))}${MDDL.length?`, del ${fCorto(MDDL[0].ini)} al ${fCorto(ymd(addD(pymd(MDDL[MDDL.length-1].ini),11)))}`:""}. Toca una semana para ver su material.</p>
      <div class="blocks">${MDDL.map((b,i)=>{const m=mddInfo(i);return `<button class="${i===cur?"cur":""}" data-act="mddIr" data-i="${i}"><b>Semana del ${m.ini.getDate()} de ${MES[m.ini.getMonth()]} y ${m.seg.getDate()} de ${MES[m.seg.getMonth()]}</b>${esc(b.sso)}${b.lid?" · "+esc(b.lid):""}${S.mddReg[b.ini]?.estado==="dado"?" ✓":""}${i===cur?' <span class="pill">Actual</span>':""}</button>`}).join("")}</div>
-     ${visor("mIdx",DRV.mddIndex||["m2"],"Temario completo de Momentos de Diálogo")}</div>`;
+     ${DRV.mddIndex?visor("mIdx",DRV.mddIndex,"Temario completo de Momentos de Diálogo"):(DRV.calMDD&&DRV.calMDD.length?"":visor("mIdx",["m2"],"Temario completo de Momentos de Diálogo"))}</div>`;
   }
   const i=ui.mddIdx, m=mddInfo(i), b=m.b;
   const mc=mddInfo(cur);
@@ -1709,7 +1740,7 @@ function vMDD(){
     ${S.mddReg[b.ini]?.estado==="dado"?`<p class="fest" style="margin:10px 0 0">✓ MDD dado el ${fCorto(S.mddReg[b.ini].fecha)}</p><button class="link" data-act="mddDeshacer" data-ini="${b.ini}">Deshacer</button>`
     :b.ini>today?`<p class="note" style="margin:10px 0 0">Se podrá registrar cuando llegue la semana.</p>`:`<div class="row" style="margin-top:12px"><button class="btn go" style="flex:1" data-act="mddDado" data-i="${i}">Marcar MDD como dado</button></div>
       <p class="note" style="margin-top:10px">El MDD se tiene que dar. Solo si esta semana se cambia de representante: <button class="link" data-act="mddCambio" data-i="${i}">No se dio por cambio de representante</button></p>`}</section>
-   ${visor("m"+b.ini,b.pags,"Material del Momento de Diálogo: "+b.sso)}
+   ${b.pags&&b.pags.length?visor("m"+b.ini,b.pags,"Material del Momento de Diálogo: "+b.sso):""}
    <section class="card"><h3>Preguntas para el grupo</h3>${preguntasHTML(b.q,b.a,"m"+i)}</section>`}</div>`;
 }
 
