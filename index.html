@@ -1523,7 +1523,7 @@ function vHoy(){
   }
   h+=vSeguimiento(hayNoche?"dia":null);
   if(S.cierre&&S.cierre.fecha===today) h+=`<div class="banner"><h3>¡Vuelta ${S.cierre.vuelta} cerrada! 🎉</h3><p>Se dieron las ${TOTAL} charlas. La vuelta ${S.vuelta} arranca otra vez con la charla 01.</p></div>`;
-  if(dia===0) h+=vDomingo(); else if(dia===6&&!ui.weekday&&!hayTurnos()) h+=vSabado(); else h+=vDiaNormal(dia===6&&!hayTurnos());
+  if(dia===0) h+=vPrevia(); else if(dia===6&&!ui.weekday&&!hayTurnos()) h+=vSabado(); else h+=vDiaNormal(dia===6&&!hayTurnos());
   h+=vReto();
   return `<div class="stack">${h}</div>`;
 }
@@ -1605,9 +1605,21 @@ function hechoCard(hoy){
      <div class="tag-actions" style="padding:10px 0 0">${bloqueFoto(x)}</div></div></div>`).join("")}</section>
    ${p&&pr?`<section class="card"><div class="tag-lbl">Siguiente: ${fDia(pr.fecha)}</div><h3 style="margin-top:4px">${pad(p.n)} · ${esc(temaDe(p.n))}</h3><p class="muted">Le toca a ${esc(corto(pr.por))}</p></section>`:""}`;
 }
-function vDomingo(){
+function vPrevia(){
   const p=pendientes()[0]; const pr=p?proyeccion()[p.n]:null;
-  return `<section class="card"><h2>Domingo sin charla</h2>${p&&pr?`<p>El ${fDia(pr.fecha)} sigue la charla <b>${pad(p.n)} · ${esc(temaDe(p.n))}</b>, a cargo de <b>${esc(corto(pr.por))}</b>.</p>`:""}</section>`;
+  if(!p||!pr) return vDomingoTxt();
+  const n=p.n, fe=pr.fecha;
+  let nocheTxt="";
+  if(hayTurnos()){ const pn=pendientesN()[0]; const quienN=pn?filaNoche().find(x=>x!==pr.por&&disponible(x,fe,"Noche")):null;
+    if(pn) nocheTxt=`<section class="card"><h3>🌙 Grupo de noche · ${fDia(fe)}</h3><p>Charla <b>${pad(pn.n)} · ${esc(temaDe(pn.n))}</b>${quienN?`, la da <b>${esc(corto(quienN))}</b>`:""}${lugarNoche?` en <b>${esc(lugarNoche(fe))}</b>`:""}.</p></section>`; }
+  const acc=`<p class="wide note" style="margin:0">📷 El ${fDia(fe)} aquí aparece el botón para agregar la foto. Mientras tanto ya pueden ver la hoja, el resumen y las preguntas.</p><button class="btn navy" data-act="timer" data-s="300" data-l="Charla ${pad(n)}">Cronómetro 5 min</button>`;
+  return `<div class="banner"><p style="margin:0"><b>Hoy no hay charla.</b> Así queda lista la del ${fDia(fe)}:</p></div>`
+    +tagCard(n,pr.por,`Le toca el ${fDia(fe)}`,acc,lugarDe(fe)).replace("Charla de hoy","Próxima charla · "+fDia(fe))
+    +nocheTxt+docCharla(n,"c"+n)+grupo(n,"pv"+n);
+}
+function vDomingoTxt(){
+  const p=pendientes()[0]; const pr=p?proyeccion()[p.n]:null;
+  return `<section class="card"><h2>Hoy no hay charla</h2>${p&&pr?`<p>El ${fDia(pr.fecha)} sigue la charla <b>${pad(p.n)} · ${esc(temaDe(p.n))}</b>, a cargo de <b>${esc(corto(pr.por))}</b>.</p>`:""}</section>`;
 }
 function vSabado(){
   const hoy=histHoy();
