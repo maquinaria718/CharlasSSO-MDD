@@ -1670,7 +1670,7 @@ function vSabado(){
   const tur=`<p class="note">De turno: ${sab.turno.map(corto).map(esc).join(", ")} · <button class="link" data-act="sabReset">Cambiar</button></p>`;
   if(!sab.quien){
     return h+`<section class="card"><h3>2. ¿Quién da la charla?</h3>${tur}
-     <div class="chips">${sab.turno.map(p=>`<button class="chip" data-act="sabQuien" data-p="${esc(p)}">${esc(corto(p))}</button>`).join("")}</div>
+     ${pick("sabQuien",sab.turno)}
      <button class="btn hot" style="margin-top:14px;width:100%" data-act="ruleta" id="ruletaBtn">🎲 Que decida la ruleta</button></section>`;
   }
   if(!sab.modo){
@@ -1796,10 +1796,7 @@ function vMDD(){
      <p style="margin-top:12px"><b>SSO:</b> ${esc(b.sso)}${b.lid?`<br><b>Liderazgo y Cultura Ética:</b> ${esc(b.lid)}`:""}</p>
      </div>
    ${b.cambio?`<section class="card"><h3>Sin MDD esta semana</h3><p>No hubo reunión por cambio de representante. El tema pasó a la siguiente reunión.</p><button class="link" data-act="mddDeshacer" data-ini="${b.ini}">Deshacer</button></section>`:`
-   <section class="card">
-    ${S.mddReg[b.ini]?.estado==="dado"?`<p class="fest" style="margin:0">✓ MDD dado el ${fCorto(S.mddReg[b.ini].fecha)}</p>`
-    :b.ini>today?`<p class="note" style="margin:0">Se registra cuando llegue la semana.</p>`:`<div class="row"><button class="btn go" style="flex:1" data-act="mddDado" data-i="${i}">Marcar MDD como dado</button></div>
-      <p style="margin:10px 0 0"><button class="link" data-act="mddCambio" data-i="${i}">No se dio por cambio de representante</button></p>`}</section>
+   
    ${b.pags&&b.pags.length?visor("m"+b.ini,b.pags,"Material del Momento de Diálogo: "+b.sso):""}
    <section class="card"><h3>Preguntas para el grupo</h3>${preguntasHTML(b.q,b.a,"m"+i)}</section>`}</div>`;
 }
@@ -2052,8 +2049,7 @@ function vLugar(){
     <label>Esta semana toca en<select id="lugHoy">${L.map((x,i)=>`<option value="${i}" ${x===act?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
     <label>Grupo de noche<select id="lugNocheSel">${(()=>{const ops=[];for(let m=1;m<(1<<L.length);m++){const c=L.filter((_,i)=>m&(1<<i));ops.push(c)}const act=lugaresNoche().filter(x=>L.includes(x)).join("|");return ops.map(c=>`<option value="${esc(c.join("|"))}" ${c.join("|")===act?"selected":""}>${esc(c.join(" y "))}</option>`).join("")})()}</select></label>
    </div>
-   <button class="btn navy" style="width:100%;margin-top:12px" data-act="lugGuardar">Guardar</button>
-   <p class="note" style="margin-top:10px">${[0,1,2,3].map(k=>{const d=addD(dom,7*k);return `${k===0?"<b>Esta semana</b>":"Semana del "+d.getDate()+" "+MES[d.getMonth()].slice(0,3)}: ☀️ ${esc(lugarDe(ymd(d)))} · 🌙 ${esc(lugarNoche(ymd(d)))}`}).join("<br>")}</p></section>`;
+   <button class="btn navy" style="width:100%;margin-top:12px" data-act="lugGuardar">Guardar</button></section>`;
 }
 function vTurnos(){
   const nombres=nombresCalendario();
@@ -2065,7 +2061,7 @@ function vTurnos(){
   return `<section class="card"><h3>Calendario de turnos</h3>
    ${hayTurnos()?`${sinAsig.length?`<div class="banner orange"><b>Falta el nombre completo de:</b> ${sinAsig.map(x=>esc(x.nombre)).join(", ")}. Escríbelo en <b>Colaboradores</b>.</div>`:""}
 
-   <h3 style="margin-top:14px">Hoy</h3>${hoyL.map(([p,tt])=>`<div class="srow"><span>${esc(titulo(p))}</span>${tch(tt)}</div>`).join("")||`<p class="note">Sin datos para hoy.</p>`}`
+   <h3 style="margin-top:14px">Turno de hoy</h3><div class="form"><label>Colaborador<select id="tvSel" data-tvsel="1"><option value="">Elegir…</option>${optPersonas(ui.tvSel)}</select></label></div>${ui.tvSel?`<p>${esc(titulo(ui.tvSel))} ${tch(turnoDe(ui.tvSel,today))||"Sin turno"}</p>`:""}`
    :`<p class="note">Sin Excel de turnos.</p>`}
    <h3 style="margin-top:14px">Cambiar a alguien de turno</h3>
    <div class="form">
@@ -2076,6 +2072,9 @@ function vTurnos(){
    </div>
    <button class="btn navy" style="width:100%" data-act="tajGuardar">Guardar cambio de turno</button>
    ${aj.length?aj.map(x=>`<div class="srow"><span><b>${x.nombre==="*TODOS*"?"Todos":esc(titulo(x.nombre))}</b> · ${x.turno} · ${x.desde===x.hasta?fDia(x.desde):x.hasta.startsWith("9999")?`desde ${fDia(x.desde)}, hasta nuevo aviso`:`${fDia(x.desde)} al ${fDia(x.hasta)}`}</span><button class="link" data-act="tajQuitar" data-id="${esc(x.id)}">Quitar</button></div>`).join(""):""}</section>`;
+}
+function pick(act,lista,extra){
+  return `<div class="form"><label>Colaborador<select id="pk"><option value="">Elegir…</option>${optPersonas("",lista)}</select></label></div><button class="btn navy" style="width:100%" data-act="${act}" data-pick="1" ${extra||""}>Aceptar</button>`;
 }
 function optPersonas(sel,lista){
   return (lista||S.personas).slice().sort((x,y)=>titulo(x).localeCompare(titulo(y))).map(p=>`<option value="${esc(p)}" ${p===sel?"selected":""}>${esc(titulo(p))}</option>`).join("");
@@ -2314,6 +2313,7 @@ document.addEventListener("change",e=>{const sel=e.target.closest&&e.target.clos
 document.addEventListener("change",e=>{const sel=e.target.closest&&e.target.closest("[data-rep]");if(!sel)return;const per=sel.dataset.rep,v=sel.value;commit(s=>{if(v)s.mddRep[per]=v;else delete s.mddRep[per]},v?`Representante de ${per}: ${corto(v)}`:"Representante quitado")});
 document.addEventListener("change",e=>{if(e.target&&e.target.dataset&&e.target.dataset.cicg){ui.cicG=e.target.value;render()}});
 document.addEventListener("change",e=>{if(e.target&&e.target.dataset&&e.target.dataset.colsel){ui.colSel=e.target.value;render()}});
+document.addEventListener("change",e=>{if(e.target&&e.target.dataset&&e.target.dataset.tvsel){ui.tvSel=e.target.value;render()}});
 document.addEventListener("change",e=>{const sel=e.target.closest&&e.target.closest("[data-mapa]");if(!sel)return;const k=sel.dataset.mapa,v=sel.value;commit(s=>{(s.mapaTurnos=s.mapaTurnos||{})[k]=v||null},v?`${k.split("|")[1]} = ${corto(v)}`:"Sin asignar")});
 document.addEventListener("input",e=>{
   if(!ui.foto||!["fPor","fArea"].includes(e.target.id)||!$("#fPor")) return;
@@ -2371,6 +2371,7 @@ const dataABlob=async u=>(await fetch(u)).blob();
 document.addEventListener("click",async e=>{
   const t=e.target.closest("[data-act],[data-tab]"); if(!t) return;
   if(t.dataset.tab){tab=t.dataset.tab;ui.extra=false;render();window.scrollTo(0,0);return}
+  if(t.dataset.pick){ const v=($("#pk")&&$("#pk").value)||""; if(!v){toast("Elige el colaborador.");return} t.dataset.p=v; }
   const a=t.dataset.act, n=+t.dataset.n;
   const box=t.closest(".zwrap")?.querySelector(".zbox");
   switch(a){
@@ -2431,13 +2432,13 @@ document.addEventListener("click",async e=>{
     case "ausTipo": leerAus(); ui.aus.tipo=t.dataset.v; modalAus(); break;
     case "ausGuardar": {
       leerAus(); const a=ui.aus;
-      if(!a.sel.length){toast("Elige al menos uno.");break}
+      if(!a.sel.length){toast("Elige el colaborador.");break}
       if(!a.desde||!a.hasta||a.hasta<a.desde){toast("Revisa las fechas: «hasta» debe ser igual o después de «desde».");break}
       closeModal();
       commit(s=>{a.sel.forEach((nombre,i)=>s.ausencias.push({id:"a"+Date.now().toString(36)+i,nombre,tipo:a.tipo,desde:a.desde,hasta:a.hasta}));if(s.cover&&s.cover.fecha===today)s.cover=null;intentarCerrar(s)});
       const nuevo=quienHoy(a.n); toast(nuevo?`Hoy la da ${corto(nuevo)}`:"Nadie de la fila está disponible hoy"); break; }
     case "elegir": openModal(`<button class="sheet-close" data-act="close" aria-label="Cerrar">✕</button><h3>¿Quién da la charla ${pad(n)}?</h3>
-       <div class="chips">${personas().map(p=>`<button class="chip small" data-act="cubrir" data-n="${n}" data-p="${esc(p)}">${esc(corto(p))}</button>`).join("")}</div>`); break;
+       ${pick("cubrir",personas(),`data-n="${n}"`)}`); break;
     case "cubrir": closeModal(); commit(s=>{s.cover={fecha:today,n,por:t.dataset.p}},`Hoy la charla ${pad(n)} la da ${corto(t.dataset.p)}`); break;
     case "deshacer": {
       const hoy=histHoy(); const last=hoy[hoy.length-1]; if(!last) break;
@@ -2479,7 +2480,7 @@ document.addEventListener("click",async e=>{
     case "turnoVer": ui.turno=t.dataset.v; render(); break;
     case "nollegoN": { ui.aus={nombre:t.dataset.p,n,tipo:"falta",desde:today,hasta:today,sel:[t.dataset.p]}; modalAus(); break; }
     case "elegirN": openModal(`<button class="sheet-close" data-act="close" aria-label="Cerrar">✕</button><h3>¿Quién da la charla de noche?</h3>
-       <div class="chips">${personas().map(p=>`<button class="chip small" data-act="cubrirN" data-p="${esc(p)}">${esc(corto(p))}</button>`).join("")}</div>`); break;
+       ${pick("cubrirN",personas())}`); break;
     case "cubrirN": closeModal(); commit(s=>{s.coverNoche={fecha:today,por:t.dataset.p}},`Hoy de noche la da ${corto(t.dataset.p)}`); break;
     case "mapaSel": break;
     case "tajGuardar": {
@@ -2623,19 +2624,16 @@ document.addEventListener("click",async e=>{
   }
 });
 
-function leerAus(){const d=document.getElementById("ausDesde"),h=document.getElementById("ausHasta");if(d)ui.aus.desde=d.value;if(h)ui.aus.hasta=h.value}
+function leerAus(){const d=document.getElementById("ausDesde"),h=document.getElementById("ausHasta"),nm=document.getElementById("ausNom"),tp=document.getElementById("ausTipoSel");if(d)ui.aus.desde=d.value;if(h)ui.aus.hasta=h.value;if(nm)ui.aus.sel=nm.value?[nm.value]:[];if(tp)ui.aus.tipo=tp.value}
 function modalAus(){
   const a=ui.aus;
   openModal(`<button class="sheet-close" data-act="close" aria-label="Cerrar">✕</button>
    <h3>¿Quiénes no llegaron?</h3>
-   <p class="note">La charla de hoy no se salta: la da el siguiente de la fila que sí está. Los que faltan quedan primero para cuando regresen. Puedes marcar varios.</p>
-   <div class="chips" style="margin-bottom:12px">${S.personas.map(p=>`<button class="chip small" aria-pressed="${a.sel.includes(p)}" data-act="ausTog" data-p="${esc(p)}">${esc(corto(p))}</button>`).join("")}</div>
-   <p class="note" style="margin:0 0 6px">Motivo:</p>
-   <div class="chips" role="group" aria-label="Motivo">${Object.entries(TIPOS_AUS).map(([k,l])=>`<button class="chip" aria-pressed="${a.tipo===k}" data-act="ausTipo" data-v="${k}">${l}</button>`).join("")}</div>
-   <div class="form" style="margin-top:12px"><label>Desde<input type="date" id="ausDesde" value="${esc(a.desde)}"></label><label>Hasta (último día que no está)<input type="date" id="ausHasta" value="${esc(a.hasta)}"></label></div>
-   <p class="note">${a.tipo==="falta"?"Cuenta como falta: cuando regrese le toca primero y debe pasar antes de cerrar la vuelta.":"Esos días el sistema lo salta. Si está fuera al cerrar la vuelta, no impide cerrarla."}</p>
-   <button class="btn go" style="width:100%;margin-top:12px" data-act="ausGuardar" ${a.sel.length?"":"disabled"}>${a.sel.length?`Guardar ${a.sel.length} y recalcular`:"Elige al menos uno"}</button>
-   <p style="margin-top:14px"><button class="link" data-act="elegir" data-n="${a.n}">O elegir yo quién la da hoy</button></p>`);
+   <div class="form"><label>Colaborador<select id="ausNom"><option value="">Elegir…</option>${optPersonas(a.sel[0])}</select></label>
+   <label>Motivo<select id="ausTipoSel">${Object.entries(TIPOS_AUS).map(([k,l])=>`<option value="${k}" ${a.tipo===k?"selected":""}>${l}</option>`).join("")}</select></label>
+   <label>Desde<input type="date" id="ausDesde" value="${esc(a.desde)}"></label><label>Hasta (último día que no está)<input type="date" id="ausHasta" value="${esc(a.hasta)}"></label></div>
+   <button class="btn go" style="width:100%;margin-top:12px" data-act="ausGuardar">Guardar</button>
+   <p style="margin-top:14px"><button class="link" data-act="elegir" data-n="${a.n}">Elegir quién la da hoy</button></p>`);
 }
 function confirmar(msg,ok,fn){
   ui.conf=fn;
@@ -2771,6 +2769,10 @@ function limpiarPruebas1214(){
     s.comp=[]; s.pts=[]; s.fix1214=true;
   });
 }
+function sinAjusteSergio(){
+  if(S.fix1214g) return;
+  commit(s=>{ s.turnoAj=(s.turnoAj||[]).filter(x=>x.id!=="aj1214"&&!(x.nombre==="SERGIO ALEJANDRO RODAS"&&x.desde==="2026-12-14")); if(s.cover&&s.cover.fecha==="2026-12-14") s.cover=null; s.fix1214g=true; });
+}
 function limpiar1214f(){
   if(S.fix1214f) return;
   const antes=Date.now()<new Date(2026,11,14,6,0).getTime();
@@ -2815,7 +2817,7 @@ function arranque54(){
   });
 }
 function correccion(){
-  alDia1211(); limpiarPruebas1214(); reinicioLunes(); limpiarHist(); arranque54(); limpiar1214f();
+  alDia1211(); limpiarPruebas1214(); reinicioLunes(); limpiarHist(); arranque54(); limpiar1214f(); sinAjusteSergio();
   if(!S.fix1212) commit(s=>{s.personas=s.personas.filter(p=>!/^MARIO JESUS/.test(p)); s.mddRep=s.mddRep||{}; if(!s.mddRep["26-27"]) s.mddRep["26-27"]="HENRY DANIEL CHARUC RIAN"; s.fix1212=true});
   if(S.noche&&S.noche.inicio==="2026-12-12"&&!S.hist.some(h=>h.tipo==="noche"&&h.fecha>="2026-12-12")) commit(s=>{N0(s).inicio=ARRANQUE});
   if(S.fix1027||S.vuelta!==1||!S.reg[22]?.ok||S.reg[23]?.ok||today<"2026-10-27") return;
