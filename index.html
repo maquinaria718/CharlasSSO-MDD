@@ -604,7 +604,7 @@ function corto(name){
 }
 let today=ymd(new Date());
 let PRUEBA=null, S_REAL=null, ADELANTO=false;
-function temaDia(fecha){ try{ return ((Math.round((pymd(fecha||today)-pymd("2026-12-14"))/86400000)%5)+5)%5 }catch(e){return 0} }
+function temaDia(fecha){ try{ const a=pymd("2026-12-14"); const d=pymd(fecha||today); const l=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)); return ((Math.round((l-a)/(7*86400000))%5)+5)%5 }catch(e){return 0} }
 function temaSem(fecha){ return 0; try{ const a=pymd("2026-12-14"); const d=pymd(fecha||today); const l=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)); const w=Math.round((l-a)/(7*86400000)); return ((w%5)+5)%5 }catch(e){return 0} }
 function nowD(){ if(PRUEBA){const d=pymd(PRUEBA);d.setHours(7,0,0,0);today=PRUEBA;return d}
   let d=new Date(); ADELANTO=false;
@@ -1103,6 +1103,7 @@ async function revisarCarpeta(){
     fuente=await listarFuente(); if(!fuente){ui.revisando=false;return}
     DRV.estado=`Revisando la carpeta de ${fuente.tipo}…`; renderPronto();
     const idx=(await IDB.get("drv:idx"))||{files:{}};
+    if(idx.turnosV!==2){ Object.keys(idx.files).forEach(id=>{ if(idx.files[id].carpeta==="Turnos") delete idx.files[id]; }); idx.turnosV=2; }
     const vistos=new Set();
     const prio={Turnos:0,Calendario:1,MDD:2,Charlas:3};
     const numN=n=>{const m=String(n).match(/(\d+)\s*charlas/i);return m?+m[1]:0};
@@ -2172,7 +2173,7 @@ function fotoEntera(ctx,img,x,y,w,h){
   const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height;
   const sc=Math.min(w/iw,h/ih), dw=iw*sc, dh=ih*sc;
   if(dw<w-2||dh<h-2){ ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip(); try{ctx.filter="blur(28px) brightness(.55)"}catch(e){} const sc2=Math.max(w/iw,h/ih); ctx.drawImage(img,x+(w-iw*sc2)/2,y+(h-ih*sc2)/2,iw*sc2,ih*sc2); ctx.filter="none"; ctx.restore(); }
-  ctx.save(); try{ctx.filter="contrast(1.1) saturate(1.2) brightness(1.04)"}catch(e){} ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh); ctx.restore();
+  ctx.save(); try{ctx.filter="contrast(1.16) saturate(1.32) brightness(1.07)"}catch(e){} ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh); ctx.restore();
 }
 function altoFoto(img,w,min,max){ const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height; return Math.max(min,Math.min(max,Math.round(w*ih/iw))); }
 function bloqueInfo(ctx,f,x,y,w,c){ // c: {txt,sub,num,box}
@@ -2215,19 +2216,19 @@ async function componerOtro(f,tv){
     ctx.fillStyle="#F2F0EC"; ctx.fillRect(0,0,W,H);
     if(mont){ ctx.globalAlpha=.3; const mh=mont.height*W/mont.width; ctx.drawImage(mont,0,H-PIE-mh,W,mh); ctx.globalAlpha=1; }
     ctx.fillStyle=NV0; ctx.fillRect(0,0,W,110); ctx.fillStyle=OR0; ctx.fillRect(0,110,W,8); cabecera(0,110,true);
-    const fw=W-2*40, ph=altoFoto(img,fw,600,760);
-    ctx.save(); ctx.shadowColor="rgba(0,0,0,.25)"; ctx.shadowBlur=26; ctx.shadowOffsetY=8; ctx.fillStyle="#fff"; ctx.fillRect(28,146,fw+24,ph+24); ctx.restore();
-    fotoEntera(ctx,img,40,158,fw,ph);
-    const y0=158+ph+40;
+    const fw=W-2*24, ph=altoFoto(img,fw,640,800);
+    ctx.save(); ctx.shadowColor="rgba(0,0,0,.25)"; ctx.shadowBlur=26; ctx.shadowOffsetY=8; ctx.fillStyle="#fff"; ctx.fillRect(14,140,fw+20,ph+20); ctx.restore();
+    fotoEntera(ctx,img,24,150,fw,ph);
+    const y0=150+ph+36;
     chevrones(ctx,W-M-150,y0+30,120,OR0);
     bloqueInfo(ctx,f,M,y0,W-M*2-180,{txt:NV0,sub:"#6B7780",num:OR0,box:true});
     pieLema(ctx,W,H,PIE,NV0,OR0);
   } else if(tv===3){ // Tarjeta blanca sobre el volcán
     fondoBanda(ctx,foto,0,0,W,H,NV0);
     cabecera(0,100,true);
-    const cx=36, cw=W-72, cy=110, ph=altoFoto(img,cw-32,600,760), ch=H-PIE-cy-30;
+    const cx=20, cw=W-40, cy=104, ph=altoFoto(img,cw-24,640,800), ch=H-PIE-cy-30;
     ctx.save(); ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=30; ctx.fillStyle="#fff"; rrect(ctx,cx,cy,cw,ch,26); ctx.fill(); ctx.restore();
-    ctx.save(); rrect(ctx,cx+16,cy+16,cw-32,ph,16); ctx.clip(); fotoEntera(ctx,img,cx+16,cy+16,cw-32,ph); ctx.restore();
+    ctx.save(); rrect(ctx,cx+12,cy+12,cw-24,ph,16); ctx.clip(); fotoEntera(ctx,img,cx+12,cy+12,cw-24,ph); ctx.restore();
     ctx.fillStyle=OR0; ctx.beginPath(); ctx.moveTo(cx+16,cy+16+ph+18); ctx.lineTo(cx+16+220,cy+16+ph+18); ctx.lineTo(cx+16+200,cy+16+ph+28); ctx.lineTo(cx+16,cy+16+ph+28); ctx.closePath(); ctx.fill();
     if(mont){ ctx.save(); rrect(ctx,cx,cy,cw,ch,26); ctx.clip(); ctx.globalAlpha=.22; const mh=mont.height*cw/mont.width; ctx.drawImage(mont,cx,cy+ch-mh,cw,mh); ctx.restore(); }
     if(est) ctx.drawImage(est,cx+cw-190,cy+ph+60,150,150);
@@ -2235,13 +2236,13 @@ async function componerOtro(f,tv){
     pieLema(ctx,W,H,PIE,OR0,"#fff");
   } else { // Barra lateral naranja, zona clara
     ctx.fillStyle="#F2F0EC"; ctx.fillRect(0,0,W,H);
-    const SB=140; ctx.fillStyle=OR0; ctx.fillRect(0,0,SB,H-PIE);
+    const SB=110; ctx.fillStyle=OR0; ctx.fillRect(0,0,SB,H-PIE);
     chevrones(ctx,(SB-60)/2,50,46,"#fff");
-    ctx.save(); ctx.translate(SB/2+16,H-PIE-230); ctx.rotate(-Math.PI/2); ctx.fillStyle="#fff"; ctx.font=FC(800,48); ctx.textAlign="left"; ctx.fillText(titulo,0,0); ctx.restore();
-    if(est){ctx.fillStyle=NV0;ctx.beginPath();ctx.arc(SB/2,H-PIE-95,58,0,Math.PI*2);ctx.fill();ctx.drawImage(est,SB/2-45,H-PIE-140,90,90)}
+    ctx.save(); ctx.translate(SB/2+15,H-PIE-230); ctx.rotate(-Math.PI/2); ctx.fillStyle="#fff"; ctx.font=FC(800,44); ctx.textAlign="left"; ctx.fillText(titulo,0,0); ctx.restore();
+    if(est){ctx.fillStyle=NV0;ctx.beginPath();ctx.arc(SB/2,H-PIE-95,48,0,Math.PI*2);ctx.fill();ctx.drawImage(est,SB/2-38,H-PIE-133,76,76)}
     const X=SB+34, AW=W-X-M+20;
     ctx.fillStyle=NV0; ctx.fillRect(SB,0,W-SB,110);
-    chevrones(ctx,X,40,30,OR0); ctx.fillStyle="#fff"; ctx.font=FC(800,40); ctx.fillText(cap(fCompleto(f.fecha)).toUpperCase(),X+56,68,AW-260);
+    if(f.lugar){ chevrones(ctx,X,40,30,OR0); ctx.fillStyle="#fff"; ctx.font=FC(800,40); ctx.fillText(("Lugar: "+f.lugar).toUpperCase(),X+56,68,AW-260); }
     if(logo){const lh=50,lw=logo.width*lh/logo.height; ctx.drawImage(logo,W-M-lw,30,lw,lh)}
     const pw=W-SB, ph=altoFoto(img,pw,600,800); fotoEntera(ctx,img,SB,110,pw,ph);
     ctx.fillStyle=OR0; ctx.fillRect(SB,110+ph,pw,8);
