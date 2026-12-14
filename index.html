@@ -2172,7 +2172,7 @@ function fotoEntera(ctx,img,x,y,w,h){
   const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height;
   const sc=Math.min(w/iw,h/ih), dw=iw*sc, dh=ih*sc;
   if(dw<w-2||dh<h-2){ ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip(); try{ctx.filter="blur(28px) brightness(.55)"}catch(e){} const sc2=Math.max(w/iw,h/ih); ctx.drawImage(img,x+(w-iw*sc2)/2,y+(h-ih*sc2)/2,iw*sc2,ih*sc2); ctx.filter="none"; ctx.restore(); }
-  ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+  ctx.save(); try{ctx.filter="contrast(1.1) saturate(1.2) brightness(1.04)"}catch(e){} ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh); ctx.restore();
 }
 function altoFoto(img,w,min,max){ const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height; return Math.max(min,Math.min(max,Math.round(w*ih/iw))); }
 function bloqueInfo(ctx,f,x,y,w,c){ // c: {txt,sub,num,box}
@@ -2196,7 +2196,7 @@ async function componerOtro(f,tv){
   if(tv===0){ // Clásico
     ctx.fillStyle=NV0; ctx.fillRect(0,0,W,H);
     cabecera(0,104,false);
-    const ph=altoFoto(img,W,640,830); fotoEntera(ctx,img,0,104,W,ph);
+    const ph=altoFoto(img,W,700,860); fotoEntera(ctx,img,0,104,W,ph);
     const y0=104+ph; ctx.fillStyle=OR0; ctx.fillRect(0,y0,W,8);
     fondoBanda(ctx,foto,0,y0+8,W,H-PIE-y0-8,NV0);
     cumbre(W-M-190,y0+40,210,.9);
@@ -2205,10 +2205,10 @@ async function componerOtro(f,tv){
   } else if(tv===1){ // Naranja
     ctx.fillStyle=OR0; ctx.fillRect(0,0,W,H);
     ctx.fillStyle=NV0; ctx.fillRect(0,0,W,104); cabecera(0,104,true);
-    const ph=altoFoto(img,W,640,820); fotoEntera(ctx,img,0,104,W,ph);
+    const ph=altoFoto(img,W,700,860); fotoEntera(ctx,img,0,104,W,ph);
     const y0=104+ph; ctx.fillStyle=NV0; ctx.fillRect(0,y0,W,10);
     ctx.fillStyle="rgba(255,255,255,.10)"; for(let k=0;k<6;k++){ ctx.beginPath(); const xx=W-420+k*80; ctx.moveTo(xx,y0+10); ctx.lineTo(xx+60,y0+10); ctx.lineTo(xx+200,H-PIE); ctx.lineTo(xx+140,H-PIE); ctx.closePath(); ctx.fill(); }
-    cumbre(W-M-180,y0+44,220,1);
+    if(est){ ctx.save(); ctx.globalAlpha=.9; ctx.shadowColor="#fff"; ctx.shadowBlur=30; ctx.drawImage(est,W-M-200,y0+50,200,200); ctx.restore(); }
     bloqueInfo(ctx,f,M,y0+44,W-M*2-200,{txt:"#fff",sub:"rgba(255,255,255,.85)",num:NV0});
     pieLema(ctx,W,H,PIE,NV0,OR0);
   } else if(tv===2){ // Clara con marco
@@ -2219,7 +2219,7 @@ async function componerOtro(f,tv){
     ctx.save(); ctx.shadowColor="rgba(0,0,0,.25)"; ctx.shadowBlur=26; ctx.shadowOffsetY=8; ctx.fillStyle="#fff"; ctx.fillRect(28,146,fw+24,ph+24); ctx.restore();
     fotoEntera(ctx,img,40,158,fw,ph);
     const y0=158+ph+40;
-    cumbre(W-M-160,y0-10,200,.95);
+    chevrones(ctx,W-M-150,y0+30,120,OR0);
     bloqueInfo(ctx,f,M,y0,W-M*2-180,{txt:NV0,sub:"#6B7780",num:OR0,box:true});
     pieLema(ctx,W,H,PIE,NV0,OR0);
   } else if(tv===3){ // Tarjeta blanca sobre el volcán
@@ -2229,15 +2229,16 @@ async function componerOtro(f,tv){
     ctx.save(); ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=30; ctx.fillStyle="#fff"; rrect(ctx,cx,cy,cw,ch,26); ctx.fill(); ctx.restore();
     ctx.save(); rrect(ctx,cx+16,cy+16,cw-32,ph,16); ctx.clip(); fotoEntera(ctx,img,cx+16,cy+16,cw-32,ph); ctx.restore();
     ctx.fillStyle=OR0; ctx.beginPath(); ctx.moveTo(cx+16,cy+16+ph+18); ctx.lineTo(cx+16+220,cy+16+ph+18); ctx.lineTo(cx+16+200,cy+16+ph+28); ctx.lineTo(cx+16,cy+16+ph+28); ctx.closePath(); ctx.fill();
-    cumbre(cx+cw-200,cy+ph+50,200,1);
+    if(mont){ ctx.save(); rrect(ctx,cx,cy,cw,ch,26); ctx.clip(); ctx.globalAlpha=.22; const mh=mont.height*cw/mont.width; ctx.drawImage(mont,cx,cy+ch-mh,cw,mh); ctx.restore(); }
+    if(est) ctx.drawImage(est,cx+cw-190,cy+ph+60,150,150);
     bloqueInfo(ctx,f,cx+40,cy+ph+60,cw-280,{txt:NV0,sub:"#6B7780",num:OR0,outline:true});
     pieLema(ctx,W,H,PIE,OR0,"#fff");
   } else { // Barra lateral naranja, zona clara
     ctx.fillStyle="#F2F0EC"; ctx.fillRect(0,0,W,H);
     const SB=140; ctx.fillStyle=OR0; ctx.fillRect(0,0,SB,H-PIE);
-    if(est){ctx.save();ctx.shadowColor="#fff";ctx.shadowBlur=18;ctx.drawImage(est,(SB-80)/2,30,80,80);ctx.restore()}
+    chevrones(ctx,(SB-60)/2,50,46,"#fff");
     ctx.save(); ctx.translate(SB/2+16,H-PIE-230); ctx.rotate(-Math.PI/2); ctx.fillStyle="#fff"; ctx.font=FC(800,48); ctx.textAlign="left"; ctx.fillText(titulo,0,0); ctx.restore();
-    cumbre(4,H-PIE-190,170,1);
+    if(est){ctx.fillStyle=NV0;ctx.beginPath();ctx.arc(SB/2,H-PIE-95,58,0,Math.PI*2);ctx.fill();ctx.drawImage(est,SB/2-45,H-PIE-140,90,90)}
     const X=SB+34, AW=W-X-M+20;
     ctx.fillStyle=NV0; ctx.fillRect(SB,0,W-SB,110);
     chevrones(ctx,X,40,30,OR0); ctx.fillStyle="#fff"; ctx.font=FC(800,40); ctx.fillText(cap(fCompleto(f.fecha)).toUpperCase(),X+56,68,AW-260);
