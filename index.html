@@ -370,9 +370,11 @@ const SUPA_KEY = "";
 /* ===== Google Sheets: pega aquí la URL de tu script (termina en /exec) ===== */
 const SHEET_URL = "";
 /* ========================================================================== */
-const TOTAL = 31;
+var TOTAL = 31;
 const DOC_PATH = "programa/estado";
 const TURNOS_DEF=[{"area": "Maquinado", "ciclo": 6, "bloques": [{"inicio": "2026-11-08", "dias": [0, 1, 2, 3, 4, 5, 6], "gente": {"Christian": ["Descanso", "Noche", "Noche", "Noche", "Noche", "Noche", "Noche"], "William": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Rogelio": ["Descanso", "Noche", "Noche", "Noche", "Noche", "Noche", "Noche"], "Henry": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Jeyner": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Nuevo": ["Noche", "Noche", "Noche", "Noche", "Noche", "Noche", "Descanso"], "Dylan": ["Día", "Día", "Día", "Día", "Día", "Día", "Descanso"], "Antony": ["Día", "Día", "Día", "Día", "Día", "Día", "Descanso"]}}, {"inicio": "2026-11-15", "dias": [0, 1, 2, 3, 4, 5, 6], "gente": {"Christian": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "William": ["Descanso", "Noche", "Noche", "Noche", "Noche", "Noche", "Noche"], "Rogelio": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Henry": ["Descanso", "Noche", "Noche", "Noche", "Noche", "Noche", "Noche"], "Jeyner": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Nuevo": ["Día", "Día", "Día", "Día", "Día", "Día", "Descanso"], "Dylan": ["Noche", "Noche", "Noche", "Noche", "Noche", "Noche", "Descanso"], "Antony": ["Día", "Día", "Día", "Día", "Día", "Día", "Descanso"]}}, {"inicio": "2026-11-22", "dias": [0, 1, 2, 3, 4, 5, 6], "gente": {"Christian": ["Descanso", "Noche", "Noche", "Noche", "Noche", "Noche", "Noche"], "William": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Rogelio": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Henry": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Jeyner": ["Descanso", "Noche", "Noche", "Noche", "Noche", "Noche", "Noche"], "Nuevo": ["Día", "Día", "Día", "Día", "Día", "Día", "Descanso"], "Dylan": ["Día", "Día", "Día", "Día", "Día", "Día", "Descanso"], "Antony": ["Noche", "Noche", "Noche", "Noche", "Noche", "Noche", "Descanso"]}}, {"inicio": "2026-11-29", "dias": [0, 1, 2, 3, 4, 5, 6], "gente": {"Christian": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "William": ["Descanso", "Noche", "Noche", "Noche", "Noche", "Noche", "Noche"], "Rogelio": ["Descanso", "Noche", "Noche", "Noche", "Noche", "Noche", "Noche"], "Henry": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Jeyner": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Nuevo": ["Noche", "Noche", "Noche", "Noche", "Noche", "Noche", "Descanso"], "Dylan": ["Día", "Día", "Día", "Día", "Día", "Día", "Descanso"], "Antony": ["Día", "Día", "Día", "Día", "Día", "Día", "Descanso"]}}, {"inicio": "2026-12-06", "dias": [0, 1, 2, 3, 4, 5, 6], "gente": {"Christian": ["Descanso", "Noche", "Noche", "Noche", "Noche", "Noche", "Noche"], "William": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Rogelio": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Henry": ["Descanso", "Noche", "Noche", "Noche", "Noche", "Noche", "Noche"], "Jeyner": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Nuevo": ["Día", "Día", "Día", "Día", "Día", "Día", "Descanso"], "Dylan": ["Noche", "Noche", "Noche", "Noche", "Noche", "Noche", "Descanso"], "Antony": ["Día", "Día", "Día", "Día", "Día", "Día", "Descanso"]}}, {"inicio": "2026-12-13", "dias": [0, 1, 2, 3, 4, 5, 6], "gente": {"Christian": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "William": ["Descanso", "Noche", "Noche", "Noche", "Noche", "Noche", "Noche"], "Rogelio": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Henry": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Jeyner": ["Descanso", "Noche", "Noche", "Noche", "Noche", "Noche", "Noche"], "Nuevo": ["Día", "Día", "Día", "Día", "Día", "Día", "Descanso"], "Dylan": ["Día", "Día", "Día", "Día", "Día", "Día", "Descanso"], "Antony": ["Noche", "Noche", "Noche", "Noche", "Noche", "Noche", "Descanso"]}}]}, {"area": "Cortadora plasma CNC", "ciclo": 2, "bloques": [{"inicio": "2026-11-08", "dias": [0, 1, 2, 3, 4, 5, 6], "gente": {"Bryan Madrigales": ["Descanso", "Noche", "Noche", "Noche", "Noche", "Noche", "Noche"], "Alejandro Rodas": ["Día", "Día", "Día", "Día", "Día", "Día", "Descanso"]}}, {"inicio": "2026-11-15", "dias": [0, 1, 2, 3, 4, 5, 6], "gente": {"Bryan Madrigales": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Alejandro Rodas": ["Noche", "Noche", "Noche", "Noche", "Noche", "Noche", "Descanso"]}}], "sinFecha": true}, {"area": "Maquinaria industrial", "ciclo": 2, "bloques": [{"inicio": "2026-11-15", "dias": [0, 1, 2, 3, 4, 5, 6], "gente": {"Carlos": ["Descanso", "Noche", "Noche", "Noche", "Noche", "Noche", "Noche"], "Josué": ["Noche", "Noche", "Noche", "Noche", "Noche", "Noche", "Descanso"], "Aron": ["Día", "Día", "Día", "Día", "Día", "Día", "Descanso"], "Eduardo": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"]}}, {"inicio": "2026-11-22", "dias": [0, 1, 2, 3, 4, 5, 6], "gente": {"Carlos": ["Descanso", "Día", "Día", "Día", "Día", "Día", "Día"], "Josué": ["Día", "Día", "Día", "Día", "Día", "Día", "Descanso"], "Aron": ["Noche", "Noche", "Noche", "Noche", "Noche", "Noche", "Descanso"], "Eduardo": ["Descanso", "Noche", "Noche", "Noche", "Noche", "Noche", "Noche"]}}]}];
+const R54={"101": ["Un RISSO (Reporte de Incidentes de seguridad y salud ocupacional) puede cambiar una condición de peligro a un riesgo controlado y una Acción indebida en una práctica segura.", "Al realizar un RISSO, podemos identificar lo que otros no ven, y de esta forma, evitar la ocurrencia de accidentes.", "Por lo tanto, reporte es una instancia de: Aprendizaje."], "102": ["Mitos o excusas para su no uso: Me aprieta la cara.", "Funciona bien si lo uso y tengo barba o bigotes.", "Lo puedo portar al revés, dejando que le entre polvo.", "No puedo hablar con ella puesta.", "Cuidado: Lave su respirador en agua tibia.", "Guárdelo en un lugar limpio, fresco y seco (bolsa contenedora) Reemplace filtros de acuerdo a su exposición al polvo."], "103": ["Se debe contar con un procedimiento que regule el uso y la aplicación de los bloqueos, aislamiento.", "Siempre se debe verificar la energía cero.", "Las personas responsables del trabajo o intervención deben hacer personalmente los bloqueos."], "104": ["· Curvas Cerradas. · Pendientes. · Trabajos en la Vía. · Exceso de Vehículos en horas determinadas. · Encandilamiento. · Peatones en la Vía. · Somnolencia.", "Para evitar accidentes: El conductor debe estar siempre en condiciones físicas y psicológicas adecuadas, manteniendo siempre ojos y mente en la tarea.", "Realice una revisión diaria a su camioneta. (D.S 72) Conozca y cumpla los requisitos del ECF N°.", "Planifique siempre sus desplazamientos.", "Respete siempre las velocidades máximas establecidas en carretera y área industrial.", "Conduzca respetando al entorno por el cual se desplaza, evite el estrés de querer llegar antes a su destino."], "105": ["¡NUNCA debes ubicarte en la línea de fuego!", "Debemos: Delimitar y restringir el área de influencia de la operación de izaje.", "Contar con un programa de inspección, que incluya registro y etiquetado de elementos de izaje, verificando que estos estén en optimas condiciones para su utilización.", "Observar y planificar el área de trabajo para evitar exponerse a la línea de fuego de otros trabajos que se estén realizando con cargas suspendidas.", "No ubicarse bajo cargas suspendidas o su área de influencia."], "106": ["Siempre debemos mantener los tres puntos de apoyo al desplazarnos, y todas las escaleras fijas de servicio deberán ser sometidas a inspecciones periódicas.", "Siendo recomendable hacerlo trimestralmente o de acuerdo con el programa de inspecciones establecido en el área.", "Después de retirar las protecciones por una mantención, siempre debe mejorarlas antes de entregar el equipo a operaciones.", "Todos los equipos e instalaciones deben contar con un sistema de detención ante una emergencia."], "107": ["De éstos, en 210.000 se registran fallecimientos."], "108": ["ARNES DE CUERPO COMPLETO UTILIZADO POR EL USUARIO.", "CONEXIONES (línea de vida - cuerda de seguridad o cola).", "DISPOSITIVO DE ANCLAJE (puntos de fijación)."], "109": ["El término línea de fuego representa en forma simple una exposición a energía la cual muchas veces no es visualizada claramente, y sin embargo involucra un alto potencial de daño asociado.", "Ejemplos de exposición a línea de fuego que pueden existir en nuestra faena son: Tránsito de personas bajo cargas suspendidas.", "Una distancia no adecuada entre vehículos durante la conducción.", "Fuerzas de reacción generadas por uno mismo (palancas, resortes, elásticos, etc.).", "Trabajar en equipos y partes en movimiento (correas transportadoras, engranajes, etc.).", "Estacionar vehículos livianos en áreas de tránsito o maniobras de equipos pesado."], "110": ["En el desarrollo de nuestro trabajo, nos encontramos con muchos riesgos que pueden ser controlados usando un adecuado EPP.", "Estos peligros son: Proyectiles (polvo, concreto, metal, madera y otras partículas).", "Sustancias Químicas (salpicaduras y gases) Radiación (especialmente, luz visible, radiación ultravioleta, radiación térmica o infrarroja y lásers.", "En el caso de sufrir un accidente, que involucre a nuestros ojos, debemos tener presente: Partículas en el ojo No se frote el ojo.", "Enjuague el ojo con mucha agua.", "Vaya al médico si las partículas en el ojo no salen al enjuagarlo o si el ojo sigue rojo o hay dolor."], "111": ["barrera de madera, new jersey, pretil, entre otras.", "conos, cintas, cenefas, mallas plásticas de construcción, que no corresponden a barreras duras, sólo se emplean para separar y delimitar áreas de trabajo.", "“Peligro - No Pasar - Solicitar autorización”.", "Se debe complementar con letreros “área restringida” Pretil: Muro de tierra de protección en bordes de camino o con riesgos de caída de altura.", "En caminos de transporte de equipos y/o vehículos es equivalente a ½ del diámetro del vehículo de mayor diámetro, con exposición al riesgo de volcamiento ó desbarrancamiento.", "Señalización: Dispositivos, signos y demarcaciones destinadas a regular, advertir o encauzar el tránsito vehicular y peatonal."], "112": ["Solo se permitirá el ingreso de peatones una vez detenida la operación del equipo."], "113": [], "114": ["Se utilizan para montajes embutidos, sobrepuestos en muros o en estructuras auto soportantes, la ventaja es que es cerrado y accesible únicamente por su parte frontal mediante una puerta.", "Armarios: Son auto soportantes, se montan anclados sólidamente al piso y son accesibles por cualquiera de sus lados.", "Deben existir mecanismos o dispositivos que aseguren al aislamiento de las energías peligrosas."], "115": ["Ya que implica un conjunto de: Pensamientos, conocimientos y creencias (“Mientras más me cuide, mejor será mi calidad de vida”).", "Emociones y afectos (“Quiero disfrutar la vida a pleno”).", "Conductas (Manejo defensivo, uso de Elementos de Protección PersonalEPP).", "Garantizar un periodo efectivo entre jornadas laborales.", "ALIMENTACIÓN: Adoptar una dieta balanceada y variada, de acuerdo a tu estado de salud.", "HIDRATACIÓN: Beber suficiente agua durante todo el día."], "116": ["A.1.1) Asegúrate de conocer las características de tu herramienta y de su correcto funcionamiento.", "Seleccionar una herramienta que sea eficiente para la ejecución de la tarea y la que genere menos niveles de vibración posible.", "El EPP no debe disminuir las capacidades táctiles.", "Alternar tipo de guantes si requieren efectuar labores de manipulación con las manos.", "Realiza movimientos generales con tus articulaciones de extremidades superiores antes de ejecutar la tarea.", "Evita trabajar con las muñecas en flexiones extremas por tiempos prolongados."], "117": ["Utilizando el EPP adecuado como anteojos de protección y/o protectores faciales.", "Utilizando protecciones colectivas en máquinas como resguardos, pantallas etc.", "Utilizando la herramienta adecuada para el trabajo que se va a realizar.", "Infórmese de los riesgos de proyección de partículas y las medidas que debe considerar.", "Mantener nuestra maquinaria o herramienta en perfecto estado y revisarla siempre. ¡Siempre aísla, segrega y bloquea !", "Realiza los procedimientos de trabajo en forma correcta y respeta los Estándares."], "118": ["eslingas, estrobos, ganchos, alarmas sonoras Comparar el peso de la carga con la capacidad del sistema de izaje.", "Recuerda, la zona de influencia no es sólo bajo la carga, es la zona posible caída de la carga u otros objetos afectados por la caída o posible desplazamiento por rebotes de la carga."], "119": ["Es un sistema que se diseña de manera que éste detenga una máquina o proceso en caso de detectarse una falla.", "Para que tal sistema resulte útil, el propio sistema de parada debe estar diseñado para que en caso de fallar, lo haga en forma segura.", "El PULLCORD también es una parada de emergencia e igual debe tener una mantención.", "Algunas características de las paradas de emergencia: Se deben instalar en las máquinas que existan peligros mecánicos en condiciones normales de trabajo."], "120": ["Cuando ocurre un accidente, se producen dos impactos visibles y un impacto invisible.", "Primer Impacto: Choque o colisión con la barra o vehículo.", "Segundo Impacto: Choque de los ocupantes del vehículo con el parabrisas e, incluso, su expulsión fuera de él.", "Mientras que sus ocupantes siguen “viajando” a la misma velocidad original que se desplazaban, ninguna fuerza actúa sobre ellos para detenerlos.", "En un choque o colisión el vehículo se detiene inesperada y violentamente por el primer impacto."], "121": ["Análisis Causal. - Identificar las causas inmediatas. - Identificar las causas básicas. - Identificar los factores relacionados con la organización."], "122": ["En un iceberg solo se ve una porción de él.", "Si lo comparamos con la accidentabilidad, lo visible son los accidentes.", "La porción no visible es la información proactiva que incluye entre otros: La información Conductual.", "Debemos hacer visible entonces estas conductas, a través de las observaciones, para identificar, monitorear y corregir nuestros comportamientos.", "Recuerda siempre que una observación de conductas es una intervención de seguridad en terreno.", "Haciéndolas, cuidas a tu compañero y a ti mismo."], "123": ["Conocer y cumplir los procedimientos generales y específicos asociados a la ocurrencia de este evento.", "Conocer los sistemas de seguridad y protección contra incendio de equipos, instalaciones e infraestructura de su área y estar entrenado en su uso.", "Estar capacitado y entrenado en el uso de auto rescatador y salidas de emergencia.", "Todas las instalaciones deben disponer de zonas de seguridad contra incendio y salidas de emergencia debidamente señalizadas."], "124": ["Para trabajar en instalaciones se deben tener en cuenta los siguientes principios: Abrir todas las fuentes de tensión.", "Enclavar o bloquear, si es posible, todos los dispositivos de corte.", "Comprobar la ausencia de tensión.", "Poner a tierra y en cortocircuito todas las posibles fuentes de tensión.", "Delimitar la zona de trabajo mediante señalización o pantallas aislantes.", "Evitar la utilización de bases múltiples, no utilizar nunca ladrones."], "125": ["El 90% de los accidentes automovilísticos son provocados por factores humanos?.", "Para ser un conductor defensivo: Respeta las normas del tránsito vigentes y conduce siempre a la velocidad permitida.", "Mantén una distancia apropiada con el vehículo que te antecede.", "Usa siempre el cinturón de seguridad y solicita a tus acompañantes que también lo usen en asientos delanteros y traseros.", "Intenta reconocer el peligro y piensa anticipadamente lo que podría pasar.", "Planifica tus recorridos con anticipación, para advertir peligros y tomar las medidas preventivas apropiadas."], "126": ["ODI es la Obligación de Informar, establecida en el Decreto N° 40 del año 1969 del reglamento sobre prevención de riesgos laborales.", "Los riesgos son los inherentes a la actividad de cada empresa."], "127": ["Recomendaciones para prevenir esta enfermedad: No use barba si utiliza protección respiratoria de medio rostro, ya que impide un correcto sello de la máscara con la cara.", "Usted debe conocer los cuidados de mantenimiento, limpieza y pruebas de eficiencia de su máscara de protección respiratoria.", "Humidificar los materiales mediante el empleo de herramientas provistas de inyección de agua y riego de los materiales.", "Limpiar las áreas de trabajo al final de cada turno o jornada, utilizando sólo los equipos de aspiración.", "Mantener los sistemas de ventilación operativos: Puertas, chimeneas, dumpers, entre otros.", "No fume: el tabaco al igual que el silice son cancerígenos."], "128": ["No cumplir con responsabilidades mayores del trabajo o del hogar.", "Beber alcohol durante actividades que son físicamente peligrosas tales como operar maquinarias o manejar un automóvil.", "Continuar bebiendo a pesar de tener problemas constantemente al relacionarse con otras personas que son causados o empeorados por los efectos del alcohol.", "Beber alcohol en forma desmedida es perjudicial para su salud, si presenta estos síntomas, consulte a un especialista."], "129": ["Los controles relacionados con SSO.", "cambio de lugar, de los integrantes, de los equipos, de las herramientas, de los materiales o ambiente, interferencias.", "Tenga presente que los peligros están siempre presentes en nuestro entorno."], "130": ["Dato: El 35% de los accidentes fatales en la industria minera se concentran en la operación de equipos y vehículos.", "Estándar: Los trabajadores que operan equipos deben: Estar capacitados y autorizados de acuerdo a la normativa interna y legal vigente (ECF 3).", "Presentar aptitudes técnicas, físicas y psicológicas adecuadas."], "131": ["Al estar expuesto a fuentes ruido, tenga presente: Asegurarse de que los EPP elegidos son adecuados para el tipo y la duración del ruido.", "El uso de protector auditivo es personal (no deben compartirse).", "La exposición constante a altos niveles de ruido y/o vibraciones pueden destruir su audición lentamente."], "132": ["Verificar las condiciones y capacidades de carga de las ayudas mecánicas antes de realizar el transporte (carros, tecles, eslingas, estrobos, transpaletas, grúas horquillas y otras).", "Verificar el peso y dimensiones de la carga para organizar y coordinar con tu equipo de trabajo.", "Recuerda que el límite de carga humana máxima es 50 Kgs. para hombres y 20 Kgs. para mujeres.", "Lo ideal es no cargar más de 20 Kgs. por persona.", "Verificar las ayudas mecánicas disponibles (carros, tecles, eslingas, estrobos, transpaletas, grúas horquillas y otras).", "Algunas condiciones de la carga que pueden ser factores de riesgo: Demasiado pesada."], "133": ["Desplazamientos Una mala postura provoca mayor riesgo de lesiones y dolores musculares.", "Utilizar técnica adecuada de levantamiento manual de carga (flecta rodillas y apega la carga al cuerpo) y peso de acuerdo a límite permitido.", "Mantener posición corporal no forzada al trabajar.", "Mantener distancia segura de puntos de atrapamiento, atropello o líneas de peligro.", "Mantener la vista en la tarea.", "Nunca levante solo más de 50 kgs. (20 Kgs. para mujeres) Las mujeres embarazadas no deben manipular carga."], "134": ["Entre los efectos en la salud se puede contar: Intoxicación.", "Alteración del ánimo y ansiedad."], "135": ["Recuerda: El Orden y Aseo, son parte del trabajo, por lo que…", "“UN TRABAJO NO ESTA TERMINADO, SI EL LUGAR QUEDA SUCIO Y DESORDENADO”.", "Debemos: Mantener nuestra área de trabajo limpia y ordenada.", "No acumular documentación que no va a usar.", "Entregar el sector tan limpio y ordenado como le gustaría recibirlo.", "Mantener máquinas y/o herramientas siempre limpias."], "136": ["Siempre que el trabajo tenga riesgos para las manos se utilizarán guantes de protección adecuados al tipo de riesgo de que se trate.", "Trabajando en máquinas con partes en movimiento (taladros, tornos) no deberán usarse anillos, pulseras, relojes, etc., que puedan resultar enganchados.", "No deben acercarse las manos a los elementos de máquinas en movimiento.", "Para medir, limpiar, engrasar y reparar una máquina, debe pararse antes ésta y asegurarse de que no se pondrá en movimiento inadvertidamente.", "Las herramientas manuales que se empleen deben estar en buen estado y deben usarse correctamente (no usar una lima como palanca, una llave como martillo, etc).", "Use siempre los guantes apropiados a la tarea que va a realizar, si no sabe o no tiene estos EPP, informe a su supervisor o solicite estos elementos."], "137": ["Use junto al casco una “nuquera” de ala ancha para protegerse las orejas, la cara y el dorso del cuello.", "Estos deben ser envolventes - es decir tener cobertura lateral - y suministrar entre el 99 y el 100% de protección frente a las radiaciones UVA y UVB (categorías de la luz ultravioleta).", "Reduzca la exposición al Sol durante las horas centrales del día - de diez de la mañana a cuatro de la tarde - cuando la radiación UV es particularmente intensa.", "Cúbrase brazos y piernas con ropa suelta y de tejido tupido.", "Evite exponerse al sol con la piel húmeda.", "Use siempre bloqueador solar, a pesar de estar en un día nublado."], "138": ["Formas de comunicar una emergencia Radio canal 1 y mantenerse en ésta.", "Teléfono (fijo) definidos según el área.", "Comunicación en cadena a viva voz.", "En forma calmada deberá responder todas las consultas que su interlocutor le realice, aunque estas a su parecer parezcan intrascendentes.", "Recuerde que la otra persona no conoce la situación y está tratando de formarse una imagen de la realidad que usted está viviendo.", "Responda, siempre y cuando, conozca las respuestas."], "139": ["De un mismo nivel en toda su extensión.", "Deben contar con elementos duraderos (bandejas metálicas).", "Las superficies de trabajo deben ser antideslizantes.", "Toda plataforma permanente y pasillo elevado debe inspeccionarse antes de verificar la utilidad de dicha plataforma.", "Se deben efectuar inspecciones programadas en forma periódica por personal especializado y/o entrenado.", "Si encuentra algún desperfecto que afecte la seguridad de una plataforma debe advertir de inmediato. y señalizar y/o bloquear el lugar debidamente."], "140": ["Cada día puede suceder algo inesperado y debemos adelantarnos para evitar hechos lamentables (HPT).", "Cuidado: Con ”siempre lo hago así”, muchas veces la gente, debido a sus logros, cae en exceso de confianza sin mayor importancia.", "Debemos ser humildes, evitar la soberbia, sin dejar de lado lo que haces en tu trabajo.", "Respeto: Tu trabajo, herramientas y equipos, bajo determinadas circunstancias pueden funcionar de manera inesperada, por lo cual, debes estar preparado(a).", "Un ACCIDENTE, puede afectarnos a todos, nadie está libre de ellos.", "Por este motivo, estar 100% concentrados y con los ojos y la mente siempre puestos en la tarea es fundamental."], "141": ["Riesgos al trabajar en espacios confinados.", "Para trabajar en espacios confinados: Debe estar autorizado para entrar a espacio confinado.", "Debe medir la peligrosidad de la atmósfera.", "Debe utilizar protección respiratoria.", "Debe utilizar equipos de salvamento por izado.", "Debe utilizar equipos respiratorios aislantes."], "142": ["Sustitución de piezas defectuosas y recargadas.", "Que la etiqueta de mantención no tenga más de 1 año.", "Recargarlo después de una descarga."], "143": ["Existen 2 tipos de radiaciones, estas son radiaciones del tipo Ionizantes y no Ionizantes, entre ellas se cuentan: Ondas de radio.", "Radiaciones Ionizantes (fuentes de radiación) Es aquel tipo de radiación que lleva suficiente energía para producir Iones en la materia.", "Existen dos tipos: Penetradora y No penetradora.", "Penetradora: Rayos X (Ondas cortas de electrones de alta energía).", "Rayos GAMA (Partículas del núcleo de alta energía).", "Exposición a dosis bajas resultan en: Efectos agudos: Vómitos y viceraciones en la piel."], "144": ["Impacto RECUERDA, PARA SU USO SEGURO: Use anteojos de seguridad con protectores laterales siempre que trabaje con un martillo, cincel u otras herramientas de impacto.", "Jamás golpee una llave de tuercas con un martillo u otro objeto, a menos que la herramienta haya sido diseñada para ser golpeada y este usando el martillo adecuado para hacerlo.", "Use un martillo de bola cuando golpee un cincel, cuña o broca de metal.", "Jamás use un martillo sacaclavos porque no está diseñado para golpear un cincel de metal.", "Algunas partes de acero pueden desprenderse y lastimar a alguien.", "Los cinceles no deben agarrarse a mano limpia."], "145": ["Se debe leer con cuidado las etiquetas que los fabricantes colocan sobre los recipientes que contienen líquidos inflamables antes de usarlos o almacenarlos.", "Se debe tener orden y limpieza en las áreas de almacenaje de líquidos inflamables.", "Limpie inmediatamente cualquier derrame y coloque los paños usados en la limpieza dentro de un recipiente metálico cerrado con ventilación por abajo.", "Use sólo recipientes metálicos de seguridad aprobados, o el recipiente del fabricante original para almacenar líquidos inflamables.", "Mantenga los recipientes cerrados cuando no estén en uso; almacénelos alejados de salidas y pasillos."], "146": ["Las más perjudiciales toman tiempo y se manifiestan después de 10 a 15 años de estar fumando.", "Evite fumar al interior de las instalaciones subterráneas, ya que contamina los ambientes de trabajo, perjudicando su salud y la de los demás.", "El tabaco genera adicción, si no puede dejar su consumo, consulte a un especialista.", "CUIDE SU VIDA. *El efecto del tabaco y de sílice sobre pulmones produce udaño acumulativo"], "147": ["Todos los gases comprimidos en cilindros son peligrosos porque son inflamables y porque si se combinan pueden producir explosiones.", "Los cilindros que contienen distintos gases combustibles deben: Almacenarse separadas entre sí.", "Almacenarse separados los cilindros llenos de los vacíos.", "Deben estar sujetos a carros, a resguardo de contactos eléctricos, separadas de las fuentes de calor y protegidas de los rayos del sol.", "Requisitos para las áreas de almacenamiento de gases comprimidos.", "Segura, de fácil acceso y control."], "148": ["Evitar estimulantes como el café, la bebida cola, el té.", "Los efectos de estas sustancias pueden prolongarse durante 8 a 12 horas, y son dañinos para la salud.", "PARA EVITAR ACCIDENTES: No se auto-medique; sólo utilice medicamentos bajo supervisión médica.", "Es obligatorio informar el uso de medicamentos.", "Mantenga un estilo de vida saludable y un peso adecuado de acuerdo a su estatura.", "Si sufre de insomnio se aconseja retirar el reloj del campo visual, asegurando la alarma para despertar."], "149": ["Defensa que se mantiene en su posición o sitio, en forma permanente (mediante soldadura, sistemas de anclaje entre otros), o por medio de elementos de fijación (tornillos, tuercas, etc.).", "El área a cargo de las máquinas de la inspección y mantenimiento debe mantener un registro de cada inspección de las protecciones.", "La lista de chequeo o verificación debe contener por ejemplo: Pérdida o daño de cualquier parte de la defensa.", "Reemplazo de las partes desgastadas.", "Funcionamiento correcto de las paradas de emergencias, cuerdas/cables de tracción (Pull-Cord - Parada de Emergencia).", "Deterioro de las uniones o de los puntos de fijación (pernos, tuercas, soldaduras, etc.)."], "150": ["Debemos asegurarnos que las herramientas portátiles y manuales estén en buenas condiciones de lo contrario deben ser retiradas.", "Todas las herramientas sin identificación de acuerdo al código de colores deben ser retiradas.", "El personal responsable del uso de herramientas portátiles y manuales deberá estar entrenado y certificado en función del análisis de riesgos del equipo y/o herramientas."], "151": ["El A - B - C de las duchas y lava-ojos A.- Aseo y orden.", "A.- Limpie las duchas y lavaojos diariamente.", "B.- Inspeccione el funcionamiento de las duchas de emergencia y lavaojos siempre.", "B.- Durante la inspección, drene la ducha y/o lavaojos durante 3 minutos.", "B/C.- Verifique y registre la presión y flujo.", "A.- Asear el equipo, tapas protectoras, rociadores, cañería, desagüe, señal de seguridad, válvulas y palanca actuadora."], "152": ["Utilice sólo mangueras que sean aprobadas para este tipo de uso.", "Revise la cubierta exterior de la manguera para determinar para qué gas está diseñada y bajo qué presión.", "Revise periódicamente las condiciones de las mangueras, para detectar abultamientos, muescas, estrías, roturas, cortes, ampollas, puntos blandos y otros signos de debilidad.", "Reemplácela si nota alguno de estos problemas.", "Guarde las mangueras en un sitio oscuro, fresco, alejado de la exposición al sol.", "El calor y el sol deterioran las mangueras con el tiempo."], "153": ["Incendio / Chequeo La mayoría de los incendios pueden ser prevenidos con facilidad.", "Aislamiento de cables estropeado, roto ó faltante.", "Conexiones a tierra faltantes, rotas ó desviadas.", "Circuitos, interruptores, fusibles, conexiones y equipos sobrecargados.", "Materiales inflamables ó combustibles almacenados demasiado cerca de equipos eléctricos.", "Herramientas y equipos eléctricos sucios, con grasa, desgastados ó con mantenimiento deficiente."], "154": ["Riesgos generales: Incendio debido a chispas ó salpicaduras.", "Incendios ó explosiones por reacciones que involucran gases de soldadura.", "Sobre - exposición a materiales tóxicos.", "Daño ocular por radiación no - ionizada.", "Consejos para soldar, cortar y latonear con seguridad: Revise el lugar en busca de riesgos potenciales antes de comenzar el trabajo.", "Conozca y siga las instrucciones del fabricante del equipo."]};
+const Q54={"101": ["¿aplicamos la REPORTABILIDAD?"], "102": [], "103": ["¿QUÉ NOS INDICA EL ECF N° 1?", "¿Cómo podemos eliminar o controlar accidentes graves o fatales producto del trabajo con energías peligrosas en la intervención de equipos, máquinas y sistemas?", "¿Cuántos tipos de energía conoce?", "¿En mi área interactúo con alguna de ellas?"], "104": [], "105": [], "106": [], "107": ["¿Sabemos identificar bien los peligros y evaluar los riesgos?", "¿Cuántas veces hemos pensado tomar el “camino corto” pensando en que “nada nos pasará”?", "¿Usamos la libreta de los 5 pasos?"], "108": ["¿Utilizamos nuestros protección de caídas?", "¿Estamos preparados para establecer si los sistemas de protección están en buenas condiciones?", "¿Sabemos identificar que arnés, conexiones o dispositivos de anclaje son los que corresponde utilizar, de acuerdo a nuestro trabajo?"], "109": [], "110": [], "111": [], "112": ["¿Conocemos las acciones correctivas o de control de esos peligros?"], "113": ["¿debemos contar con un RIGGER?", "¿Está capacitado y entrenado tal como lo indica la ley?"], "114": ["¿Sabes qué son los tableros eléctricos?", "¿Tengo claro cómo y cuando bloquear un tablero eléctrico?"], "115": [], "116": ["¿Qué son los Trastornos musculoesqueléticos?", "¿Qué hacer para vitar este tipo de lesión?", "¿Tus herramientas cuentan con un programa regular de revisión y mantenimiento?", "¿Usas tus guantes antivibración seleccionados para proteger tus manos y brazos?"], "117": ["¿Cómo podemos evitar lesiones por proyección de partículas?"], "118": [], "119": ["¿Conocemos cómo parar de emergencia un equipo?"], "120": ["¿Qué ocurre en un accidente?", "¿Qué pasa cuando no se utiliza el cinturón de seguridad?", "¿conoces a alguien que no use cinturón de seguridad?"], "121": ["¿Qué es la gestión de accidentes?", "¿Qué estamos haciendo para prevenir hoy un accidente en nuestro trabajo?"], "122": [], "123": ["¿Cómo trabajadores y cómo área, cumplimos con los requisitos del ECF 12?"], "124": [], "125": ["¿Qué tipo de conductor soy, defensivo u ofensivo?"], "126": ["¿En mi área de trabajo, conozco los peligros y riesgos asociados a mi tarea?", "¿Utilizamos las herramientas de gestión que tenemos, HPT y Libreta 5 Pasos, para evitar los accidentes en nuestra área?"], "127": [], "128": ["¿Qué es el abuso de alcohol?"], "129": ["¿Cuándo se Utiliza?"], "130": ["¿Cuentan operadores con licencia interna y municipal vigente y debidamente capacitados ?"], "131": ["¿Existen áreas en su trabajo donde los ruidos parecen particularmente altos?", "¿Qué tipo de protección auditiva tiene a su disposición?"], "132": ["¿Desarrolla Manejo Manual de Carga?", "¿Verifica y utiliza adecuadamente elementos de apoyo?", "¿Verifica las condiciones del entorno y de la carga antes de transportarla?"], "133": [], "134": ["¿Para qué consumirlas, si con una buena alimentación y descanso no son necesarias?"], "135": [], "136": [], "137": [], "138": ["¿Qué debo informar?"], "139": ["¿Qué es una plataforma?"], "140": ["¿Cómo podemos evitar el exceso de confianza?"], "141": ["¿Qué es un espacio confinado?", "¿Cómo equipo de trabajo, realizamos tareas en espacios confinados?", "¿Qué lugares con estas características hay en nuestra área?"], "142": ["¿Qué debemos ven en una inspección básica?", "¿En qué consiste un mantenimiento?", "¿Realizamos inspecciones y mantenciones a los extintores en nuestra área?"], "143": ["¿Estamos expuestos a este tipo de radiaciones en nuestra área de trabajo?"], "144": [], "145": [], "146": [], "147": ["¿Qué tipo de cilindros de gas manipulamos en nuestra área?"], "148": [], "149": ["¿Qué es una defensa resguardo o protección de seguridad?"], "150": ["¿Están todas mis herramientas portátiles y manuales con la revisión mensual y las eléctricas con las pruebas de aislación semestral?"], "151": [], "152": ["¿Qué otros cuidados debemos tener al trabajar con mangueras de aire?"], "153": ["¿Qué fuente de incendio hay en nuestra área?"], "154": []};
 const TEMAS54=["Reportabilidad", "Uso de Protección Respiratoria", "Aislación, Bloqueo y Permiso de Trabajo", "Peligros en la Conducción", "Cargas suspendidas e Izaje", "Barandas y protecciones", "Identificación de Peligros", "¿Qué es un SPDC?", "Línea de Fuego", "Protección Ocular: Cuidado de la Vista", "Segregación - Conceptos", "¿Cuándo Segregar?", "Funciones del Rigger", "Tableros eléctricos", "Autocuidado, una Actitud", "Ergonomía", "Proyección de Partículas", "Trabajos de izaje o cargas suspendidas", "¿Qué son las Paradas de Emergencia?", "Uso de Cinturón de Seguridad", "¿Qué es la gestión de accidentes?", "¿Por qué hacemos observaciones de conductas?", "Incendio", "Riesgo Eléctrico", "Manejo a la Defensiva", "¿Qué es el ODI?", "Silicosis", "Abuso del Alcohol", "Uso HPT (Hoja de Planificación de Tareas)", "Licencias y Permisos", "Exposición al Ruido", "Manejo Manual de Cargas", "Postura Corporal y Desplazamientos", "Abuso en el Consumo de Bebidas Energéticas", "Orden y Aseo", "Proteja sus Manos", "Cuidados del Sol (Radiación UV)", "Emergencia - Conceptos", "Superficies de trabajo", "El peligro de la Rutina", "Espacio Confinado", "Inspección y Mantenimiento de Extintores", "Radiaciones", "Martillos y Herramientas de Impacto", "Manejo Seguro de Líquidos Inflamables", "Fumar Mata", "¿Cómo manipular un cilindro de gas?", "Fatiga y Somnolencia", "Reposición de las Protecciones", "Herramientas Portátiles y Manuales", "Duchas y Lava ojos de emergencia", "Seguridad con las Mangueras de Aire a Presión", "Seguridad contra Incendio / Chequeo", "Soldar, cortar y latonear"];
 const CAL_DEF=[{"n": 1, "dias": ["2026-12-09", "2026-12-10", "2026-12-11"], "ini": "2026-12-07", "periodo": "Zafra 26-27"}, {"n": 2, "dias": ["2026-12-21", "2026-12-22", "2026-12-23"], "ini": "2026-12-21", "periodo": "Zafra 26-27"}, {"n": 3, "dias": ["2027-01-06", "2027-01-07", "2027-01-08"], "ini": "2027-01-04", "periodo": "Zafra 26-27"}, {"n": 4, "dias": ["2027-01-20", "2027-01-21", "2027-01-22"], "ini": "2027-01-18", "periodo": "Zafra 26-27"}, {"n": 5, "dias": ["2027-02-03", "2027-02-04", "2027-02-05"], "ini": "2027-02-01", "periodo": "Zafra 26-27"}, {"n": 6, "dias": ["2027-02-17", "2027-02-18", "2027-02-19"], "ini": "2027-02-15", "periodo": "Zafra 26-27"}, {"n": 7, "dias": ["2027-03-03", "2027-03-04", "2027-03-05"], "ini": "2027-03-01", "periodo": "Zafra 26-27"}, {"n": 8, "dias": ["2027-03-17", "2027-03-18", "2027-03-19"], "ini": "2027-03-15", "periodo": "Zafra 26-27"}, {"n": 9, "dias": ["2027-03-31", "2027-04-01", "2027-04-02"], "ini": "2027-03-29", "periodo": "Zafra 26-27"}, {"n": 10, "dias": ["2027-04-14", "2027-04-15", "2027-04-16"], "ini": "2027-04-12", "periodo": "Zafra 26-27"}, {"n": 11, "dias": ["2027-04-28", "2027-04-29", "2027-04-30"], "ini": "2027-04-26", "periodo": "Zafra 26-27"}, {"n": 12, "dias": ["2027-05-12", "2027-05-13", "2027-05-14"], "ini": "2027-05-10", "periodo": "Zafra 26-27"}, {"n": 13, "dias": ["2027-05-26", "2027-05-27", "2027-05-28"], "ini": "2027-05-24", "periodo": "Zafra 26-27"}];
 const TEMAS_MDD_DEF={"2026-12-07": ["Conducción preventiva", "Nuestro Código: ¿Qué se espera de cada uno?"], "2026-12-21": ["¿Qué pasa cuando se detiene una caída?", "Mantengámonos en un entorno libre de alcohol y drogas"], "2027-01-04": ["Comunicar a tiempo", "¿Qué hago si veo algo que no está bien?"], "2027-01-18": ["¿Cómo prevenir el desgaste corporal?", "Prevenimos el acoso sexual y construimos un ambiente seguro"], "2027-02-01": ["Preparación y coordinación antes de iniciar una tarea", "Conoce las líneas de denuncia"], "2027-02-15": ["Accidentes viales en condiciones de lluvia", "Línea Ética: ¿Cómo hago una denuncia?"], "2027-03-01": ["Uso de extintores", "Cero represalias: podemos denunciar sin temor"], "2027-03-15": ["¿Cómo prevenir incidentes eléctricos e incendios?", "Liderazgo basado en el ejemplo"], "2027-03-29": ["Jerarquía de control de riesgos", "Actuar con integridad"], "2027-04-12": ["Análisis de trabajo seguro", "Respeto por las personas y compromiso por su éxito"], "2027-04-26": ["Permisos de trabajo", "Visión de futuro"], "2027-05-10": ["Disciplina operativa", "Conflictos de interés: reconocerlos y actuar correctamente"]};
@@ -535,13 +537,13 @@ function puntosDeTexto(txt){
     .filter(s=>{const k=s.toLowerCase();if(vistos.has(k))return false;vistos.add(k);return true});
 }
 
-function resumen(n,v){const nuevoTema=typeof DRV!=="undefined"&&DRV.tema&&DRV.tema[n]; const d=((nuevoTema||!(RPDF[n]||[]).length)&&DRV.puntos&&DRV.puntos[n]&&DRV.puntos[n].length>=3)?DRV.puntos[n]:(RPDF[n]||[]);return d.length?rotar(d,3,v):[]}
-function poolPreg(n){
+function resumen(n,v){ if(n>100){const d=R54[n]||[];return d.length?rotar(d,3,v):[]}const nuevoTema=typeof DRV!=="undefined"&&DRV.tema&&DRV.tema[n]; const d=((nuevoTema||!(RPDF[n]||[]).length)&&DRV.puntos&&DRV.puntos[n]&&DRV.puntos[n].length>=3)?DRV.puntos[n]:(RPDF[n]||[]);return d.length?rotar(d,3,v):[]}
+function poolPreg(n){ if(n>100) return (Q54[n]||[]).map(q=>[q,"Respuesta abierta: escuchen a todos y comenten."]);
   const base=C[n].q.slice(0,2).map((q,i)=>[q,(C[n].a&&C[n].a[i])||(QB_FILL[n]&&QB_FILL[n][i])||"Respuesta abierta: escuchen a todos y comenten."]);
   return [...base,...(QB_NEW[n]||[])];
 }
-function preguntasDe(n,v){if(typeof DRV!=="undefined"&&DRV.cont[n])return [[`¿Dónde vemos «${DRV.tema[n]}» en nuestro trabajo?`,"Respuesta abierta: escuchen ejemplos reales del área."],["¿Qué haremos hoy para trabajar más seguros con este tema?","Respuesta abierta: acuerden un compromiso concreto."]];return rotar(poolPreg(n),2,v)}
-function dinamicaDe(n,v){return rotar([C[n].d,...(DX[n]||[])],1,v)[0]}
+function preguntasDe(n,v){if(n>100){const q=(Q54[n]||[]).map(x=>[x,"Respuesta abierta: escuchen a todos y comenten."]);const gen=[["¿Dónde vemos «"+temaDe(n)+"» en nuestro trabajo?","Respuesta abierta: escuchen ejemplos reales del área."],["¿Qué haremos hoy para trabajar más seguros con este tema?","Respuesta abierta: acuerden algo concreto."]];return rotar([...q,...gen],2,v)}if(typeof DRV!=="undefined"&&DRV.cont[n])return [[`¿Dónde vemos «${DRV.tema[n]}» en nuestro trabajo?`,"Respuesta abierta: escuchen ejemplos reales del área."],["¿Qué haremos hoy para trabajar más seguros con este tema?","Respuesta abierta: acuerden un compromiso concreto."]];return rotar(poolPreg(n),2,v)}
+function dinamicaDe(n,v){if(!C[n])return null;return rotar([C[n].d,...(DX[n]||[])],1,v)[0]}
 /* Momentos de Diálogo */
 const MDD = [
  {ini:"2026-06-29",sso:"Tipos de distractores en la conducción",lid:"¿Qué es Salud Organizacional?",pags:[3,4],
@@ -579,7 +581,7 @@ const MDD = [
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const pad=n=>String(n).padStart(2,"0");
+const pad=n=>String(n>100&&n<200?n-100:n).padStart(2,"0");
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const pymd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
@@ -599,10 +601,11 @@ function corto(name){
 }
 let today=ymd(new Date());
 let PRUEBA=null, S_REAL=null, ADELANTO=false;
+function temaDia(fecha){ try{ return ((Math.round((pymd(fecha||today)-pymd("2026-12-14"))/86400000)%5)+5)%5 }catch(e){return 0} }
 function temaSem(fecha){ try{ const a=pymd("2026-12-14"); const d=pymd(fecha||today); const l=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)); const w=Math.round((l-a)/(7*86400000)); return ((w%5)+5)%5 }catch(e){return 0} }
 function nowD(){ if(PRUEBA){const d=pymd(PRUEBA);d.setHours(7,0,0,0);today=PRUEBA;return d}
   let d=new Date(); ADELANTO=false;
-  try{ let k=0; while(!esDiaCharla(d)&&k<7){ d=addD(d,1); d.setHours(7,0,0,0); k++; } ADELANTO=k>0; }catch(e){}
+
   today=ymd(d); return d }
 
 /* ---------- estado ---------- */
@@ -620,8 +623,8 @@ function defaults(){
 function normalize(s){
   const d=defaults(); s=s&&typeof s==="object"?s:d;
   const out={...d,...s};
-  if(!Array.isArray(out.charlas)||out.charlas.length!==TOTAL) out.charlas=d.charlas;
-  out.charlas=out.charlas.map((c,i)=>({...c,tema:c.tema||TEMAS[i+1]}));
+  if(!Array.isArray(out.charlas)||![31,54].includes(out.charlas.length)) out.charlas=d.charlas;
+  out.charlas=out.charlas.map((c,i)=>({...c,tema:c.tema||(c.n>100?TEMAS54[c.n-101]:TEMAS[c.n])}));
   ["reg","pos"].forEach(k=>{if(!out[k]||typeof out[k]!=="object")out[k]={}});
   if(!Array.isArray(out.hist)) out.hist=[];
   if(!Array.isArray(out.fotos)) out.fotos=[];
@@ -713,8 +716,12 @@ function commit(mut,msg){
 }
 
 /* ---------- lógica de turnos ---------- */
-const charla=n=>S.charlas[n-1];
-const temaDe=n=>(typeof DRV!=="undefined"&&DRV.tema[n])||charla(n).tema||TEMAS[n];
+const charla=n=>S.charlas.find(c=>c.n===n)||((N0().charlas||[]).find(c=>c.n===n))||{};
+const temaDe=n=>n>100?(TEMAS54[n-101]||""):((typeof DRV!=="undefined"&&DRV.tema[n])||charla(n).tema||TEMAS[n]);
+const LISTA54=()=>TEMAS54.map((tm,i)=>({n:101+i,tema:tm}));
+const LISTA31=()=>{const l=[];for(let n=1;n<=31;n++)l.push({n,tema:TEMAS[n],resp:RESP[n]||""});return l};
+const siguienteLista=l=>(l&&l.length===31)?LISTA54():LISTA31();
+const listaNoche=(s=S)=>N0(s).charlas||s.charlas;
 function pendientes(){return S.charlas.filter(c=>!S.reg[c.n]?.ok).sort((a,b)=>a.n-b.n)}
 const hechasN=()=>S.charlas.filter(c=>S.reg[c.n]?.ok).length;
 const histHoy=()=>S.hist.filter(h=>h.fecha===today&&h.tipo!=="cierre");
@@ -747,8 +754,8 @@ function quienHoy(n){
   return filaActual().find(p=>disponible(p,today,"Día"))||null;
 }
 function N0(s=S){ if(!s.noche||typeof s.noche!=="object") s.noche={vuelta:1,reg:{},inicio:null,filaInicio:null,cierre:null}; if(!s.noche.reg) s.noche.reg={}; return s.noche }
-const pendientesN=(s=S)=>s.charlas.filter(c=>!N0(s).reg[c.n]?.ok).sort((a,b)=>a.n-b.n);
-const hechasNoche=(s=S)=>s.charlas.filter(c=>N0(s).reg[c.n]?.ok).length;
+const pendientesN=(s=S)=>listaNoche(s).filter(c=>!N0(s).reg[c.n]?.ok).sort((a,b)=>a.n-b.n);
+const hechasNoche=(s=S)=>listaNoche(s).filter(c=>N0(s).reg[c.n]?.ok).length;
 function filaNoche(s=S){
   const q=(N0(s).filaInicio||[]).filter(p=>s.personas.includes(p));
   s.personas.forEach(p=>{if(!q.includes(p))q.push(p)});
@@ -767,8 +774,8 @@ function faltanNoche(s=S){
 }
 function intentarCerrarNoche(s){
   const nn=N0(s);
-  if(s.charlas.every(c=>nn.reg[c.n]?.ok)&&faltanNoche(s).length===0){
-    nn.filaInicio=filaNoche(s);
+  if(listaNoche(s).every(c=>nn.reg[c.n]?.ok)){
+    nn.filaInicio=filaNoche(s); nn.charlas=siguienteLista(listaNoche(s));
     s.hist.push({vuelta:nn.vuelta,fecha:today,tipo:"cierreNoche"});
     nn.cierre={vuelta:nn.vuelta,fecha:today}; nn.vuelta+=1; nn.reg={}; nn.inicio=today;
   }
@@ -782,14 +789,16 @@ const ARRANQUE="2026-12-14";
 const esDiaCharla=d=>ymd(d)>=ARRANQUE&&d.getDay()!==0&&(d.getDay()!==6||hayTurnos());
 function cerrarVueltaEn(s){
   s.filaInicio=filaActual(s);
+  { const nn=N0(s); if(!nn.charlas) nn.charlas=s.charlas.slice(); }
+  s.charlas=siguienteLista(s.charlas);
   s.hist.push({vuelta:s.vuelta,fecha:today,tipo:"cierre"});
-  s.cierre={vuelta:s.vuelta,fecha:today};
+  s.cierre={vuelta:s.vuelta,fecha:today,total:(s.hist.filter(h=>h.vuelta===s.vuelta).length?Object.keys(s.reg).length:0)};
   s.vuelta+=1; s.reg={}; s.pos={}; s.cover=null;
 }
 function intentarCerrar(s){
-  if(s.charlas.every(x=>s.reg[x.n]?.ok)&&faltanPorPasar(s).length===0) cerrarVueltaEn(s);
+  if(s.charlas.every(x=>s.reg[x.n]?.ok)) cerrarVueltaEn(s);
 }
-function repasoDelDia(){let h=0;for(const ch of today)h=(h*31+ch.charCodeAt(0))%997;return (h%TOTAL)+1}
+function repasoDelDia(lista){const L=lista||S.charlas;let h=0;for(const ch of today)h=(h*31+ch.charCodeAt(0))%997;return L[h%L.length].n}
 function proyeccion(){
   const q=filaActual().slice(); const out={};
   let d=nowD(); d=new Date(d.getFullYear(),d.getMonth(),d.getDate());
@@ -846,7 +855,7 @@ function marcar(s,n,por,tipo="charla"){
   if(tipo==="repaso"){s.hist.push({vuelta:s.vuelta,n,fecha:today,por,tipo:"repaso"});return}
   if(tipo==="reposicion"){s.hist.push({vuelta:s.vuelta,n,fecha:today,por,tipo:"reposicion"});intentarCerrar(s);return}
   if(tipo==="noche"){ const nn=N0(s); if(!nn.inicio) nn.inicio=today;
-    if(nn.reg[n]?.ok||!s.charlas.some(c=>!nn.reg[c.n]?.ok)) s.hist.push({vuelta:nn.vuelta,n,fecha:today,por,tipo:"nocheRepo"});
+    if(nn.reg[n]?.ok||!listaNoche(s).some(c=>!nn.reg[c.n]?.ok)) s.hist.push({vuelta:nn.vuelta,n,fecha:today,por,tipo:"nocheRepo"});
     else { nn.reg[n]={ok:true,fecha:today,por}; s.hist.push({vuelta:nn.vuelta,n,fecha:today,por,tipo:"noche"}); }
     if(s.coverNoche&&s.coverNoche.fecha===today)s.coverNoche=null; intentarCerrarNoche(s); return}
   s.reg[n]={ok:true,fecha:today,por};
@@ -886,7 +895,7 @@ function pagItem(it){
   const p=PAG[it.id]; if(!p){cargarPagina(it.id);return null}
   return {src:p.img,w:p.w,h:p.h};
 }
-const paginasCharla=n=>(S.docs.charla[n]&&S.docs.charla[n].length)?S.docs.charla[n].map(id=>({id})):(DRV.charla[n]&&DRV.charla[n].length)?DRV.charla[n].map(id=>({id})):(PAGS[n]||[]).map(p=>"c"+p);
+const paginasCharla=n=>(n>100)?((DRV.c54&&DRV.c54[n-100])?[{id:DRV.c54[n-100]}]:[]):(S.docs.charla[n]&&S.docs.charla[n].length)?S.docs.charla[n].map(id=>({id})):(DRV.charla[n]&&DRV.charla[n].length)?DRV.charla[n].map(id=>({id})):(PAGS[n]||[]).map(p=>"c"+p);
 const paginasCal=()=>(S.docs.cal&&S.docs.cal.length)?S.docs.cal.map(id=>({id})):(DRV.cal&&DRV.cal.length)?DRV.cal.map(id=>({id})):["k1"];
 const GEN_Q=["¿Qué aprendimos hoy que podemos aplicar en nuestra área?","¿Qué compromiso hacemos como equipo esta semana?"];
 const GEN_D={t:"Un compromiso por persona",p:["Cada uno dice en una frase qué hará esta semana relacionado con el tema.","El que da la reunión anota dos y se revisan en la próxima."],s:90};
@@ -939,8 +948,9 @@ async function reconstruirDRV(){
   const cal=[];
   const numCat=id=>{const m=String(idx.files[id].nombre).match(/(\d+)\s*charlas/i)||String(idx.files[id].nombre).match(/(\d+)/);return m?+m[1]:0};
   const cats=ids.filter(id=>idx.files[id].carpeta==="Charlas"&&/\.pdf$/i.test(idx.files[id].nombre));
-  const catActivo=cats.find(id=>numCat(id)===TOTAL)||cats[0];
+  const catActivo=cats.find(id=>numCat(id)===31)||cats[0];
   nuevo.catalogos=cats.map(id=>({nombre:idx.files[id].nombre,num:numCat(id),activo:id===catActivo}));
+  { const c54=cats.find(id=>numCat(id)===54); if(c54) nuevo.c54=idx.files[c54].pages||[]; }
   for(const id of ids){
     const r=await IDB.get("drv:res:"+id); if(!r||!r.data) continue;
     if(r.carpeta==="Charlas"&&id!==catActivo) continue;
@@ -1036,14 +1046,15 @@ async function procesarArchivo(f,bytes){
     await p.render({canvasContext:x,viewport:v}).promise;
     const id=await nuevaPag(c);
     const texto=textoDe(await p.getTextContent());
-    const enc=f.carpeta==="Charlas"?await tieneEncabezado(p,L):false;
+    const plano=f.carpeta==="Charlas"&&/(\d+)\s*charlas/i.test(f.nombre)&&!/\b31\s*charlas/i.test(f.nombre);
+    const enc=f.carpeta==="Charlas"&&!plano?await tieneEncabezado(p,L):false;
     let top=null;
     if(f.carpeta==="Charlas"&&enc){
       try{ if(!ocr) ocr=await cargarOCR(); const cr=document.createElement("canvas");cr.width=c.width;cr.height=Math.round(c.height*0.2);cr.getContext("2d").drawImage(c,0,0); top=(await ocr.recognize(cr)).data.text; }catch(e){ ocr=null; }
     }
     info.push({id,texto,enc,top});
   }
-  if(f.carpeta==="Calendario") return {pages:pags,data:{pags:[...pags]}};
+  if(f.carpeta==="Calendario"||(f.carpeta==="Charlas"&&/(\d+)\s*charlas/i.test(f.nombre)&&!/\b31\s*charlas/i.test(f.nombre))) return {pages:pags,data:{pags:[...pags]}};
   if(f.carpeta==="Charlas"){
     const grupos=[]; const hayEnc=info.some(x=>x.enc);
     info.forEach(x=>{ if(!hayEnc||x.enc||!grupos.length) grupos.push({pags:[x.id],texto:x.texto,top:x.top}); else {grupos[grupos.length-1].pags.push(x.id);grupos[grupos.length-1].texto+="\n"+x.texto} });
@@ -1091,7 +1102,7 @@ async function revisarCarpeta(){
     const vistos=new Set();
     const prio={Turnos:0,Calendario:1,MDD:2,Charlas:3};
     const numN=n=>{const m=String(n).match(/(\d+)\s*charlas/i);return m?+m[1]:0};
-    const hayActivo=fuente.archivos.some(x=>x.carpeta==="Charlas"&&numN(x.nombre)===TOTAL);
+    const hayActivo=false;
     fuente.archivos.sort((a,b)=>(prio[a.carpeta]??9)-(prio[b.carpeta]??9));
     for(const f of fuente.archivos){
       if(f.carpeta==="Charlas"&&hayActivo&&numN(f.nombre)&&numN(f.nombre)!==TOTAL){ vistos.add(f.id); continue; }
@@ -1350,20 +1361,19 @@ function docCharla(n,key,vv){
 function preguntasHTML(qs,as,key){
   return qs.slice(0,2).map((q,i)=>{
     const id=`${key}-${i}`, a=as&&as[i];
-    if(!ui.rev[id]) return `<button class="preg closed" data-act="rev" data-id="${id}"><b>${i+1}</b>Lanzar pregunta ${i+1} al grupo</button>`;
     return `<div class="preg"><b>${i+1}</b><div><p>${esc(q)}</p>
       ${a?(ui.rev[id+"a"]?`<p class="resp">Respuesta: ${esc(a)}</p>`:`<button class="link mini" data-act="rev" data-id="${id}a">Ver respuesta</button> `):""}
       <button class="link mini" data-act="big" data-q="${esc(q)}">Mostrar en grande</button></div></div>`;
   }).join("");
 }
-function dinamica(d){
+function dinamica(d){ if(!d) return "";
   return "";
   return `<section class="card din"><h3>Dinámica: ${esc(d.t)}</h3><div class="tt">Duración: ${fmtSeg(d.s)}</div>
    <ol>${d.p.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>
    <button class="btn hot sm" data-act="timer" data-s="${d.s}" data-l="Dinámica">Iniciar tiempo de dinámica</button></section>`;
 }
 function grupo(n,key,vv){
-  return `<section class="card"><h3>Preguntas para el grupo</h3><p class="note">Ábrelas una por una, deja que respondan y después toca «Ver respuesta».</p>${(()=>{const pq=preguntasDe(n,vv||S.vuelta);return preguntasHTML(pq.map(x=>x[0]),pq.map(x=>x[1]),key)})()}${azarBloque(key)}</section>${dinamica(dinamicaDe(n,S.vuelta))}`;
+  return `<section class="card"><h3>Preguntas para el grupo</h3><p class="note">Léanlas, dejen que respondan y después toquen «Ver respuesta».</p>${(()=>{const pq=preguntasDe(n,vv||S.vuelta);return preguntasHTML(pq.map(x=>x[0]),pq.map(x=>x[1]),key)})()}${azarBloque(key)}</section>${dinamica(dinamicaDe(n,S.vuelta))}`;
 }
 
 /* ---------- MDD ---------- */
@@ -1483,8 +1493,8 @@ function vReto(){
   const sem=semanaDe(today); let qs=retoPregs(sem), semQ=sem;
   if(qs.length<2){const ant=ymd(addD(pymd(sem),-7)); const q2=retoPregs(ant); if(q2.length>qs.length){qs=q2;semQ=ant}}
   const tablaSem=tablaPts(ptsDe(p=>p.sem===sem),"Todavía nadie suma puntos esta semana.");
-  const abierto=ui.retoOpen;
-  let h=`<section class="card reto"><div class="row" style="justify-content:space-between"><h3>❓ Preguntas de la semana</h3>${qs.length?`<button class="btn sm ${abierto?"":"hot"}" data-act="retoTog">${abierto?"Cerrar":"Abrir reto"}</button>`:""}</div>
+  const abierto=true;
+  let h=`<section class="card reto"><div class="row" style="justify-content:space-between"><h3>❓ Preguntas de la semana</h3></div>
    <p class="note">${qs.length?`${qs.length} preguntas de las charlas ${semQ===sem?"de esta semana":"de la semana pasada"}. Ábrelas una por una y toca «Ver respuesta».`:"Cuando se den charlas esta semana aparecerán aquí las preguntas."}</p>`;
   if(abierto) h+=qs.map((x,i)=>{const id=`reto-${semQ}-${i}`, ref=p=>`rt:${semQ}:${i}:${p}`;
     return `<div class="rq"><p class="note">Charla ${pad(x.n)} · ${esc(temaDe(x.n))}</p><p><b>${i+1}. ${esc(x.q)}</b></p>
@@ -1509,11 +1519,11 @@ function vNoche(){
   if(!n){
     const falta=faltanNoche(); if(!falta.length) return `<div class="card">Vuelta de noche completa.</div>`;
     n=repasoDelDia(); sub=`Reposición del grupo de noche: ya se dieron las ${TOTAL}, pero falta que pasen ${falta.length}.`;
-  } else sub=`Grupo de noche · vuelta ${nn.vuelta}: van ${hechasNoche()} de ${TOTAL}. Llevan su propio avance y cierran la vuelta aparte. De noche solo se da donde hay luz.`;
+  } else sub=`Grupo de noche · vuelta ${nn.vuelta}: van ${hechasNoche()} de ${listaNoche().length}. Llevan su propio avance y cierran la vuelta aparte. De noche solo se da donde hay luz.`;
   const por=quienNoche();
   const acc=por?accionesHoy(n,por,"noche",`<button class="btn" data-act="nollegoN" data-p="${esc(por)}" data-n="${n}">No llegó</button>`)
     :`<p class="wide">Nadie de la fila está de noche hoy.</p><button class="btn hot wide" data-act="elegirN" data-n="${n}">Elegir quién la da</button>`;
-  return tagCard(n,por,sub,acc,lugarNoche(today)).replace("Charla de hoy","Charla de noche").replace(/Faltan \d+ de \d+/,`Faltan ${pendientesN().length} de ${TOTAL}`)+docCharla(n,"c"+n,nn.vuelta)+grupo(n,`n${n}v${nn.vuelta}`,nn.vuelta);
+  return tagCard(n,por,sub,acc,lugarNoche(today)).replace("Charla de hoy","Charla de noche").replace(/Faltan \d+ de \d+/,`Faltan ${pendientesN().length} de ${listaNoche().length}`)+docCharla(n,"c"+n,nn.vuelta)+grupo(n,`n${n}v${nn.vuelta}`,nn.vuelta);
 }
 function vEspera(){
   const pd=pendientes()[0], pr=pd?proyeccion()[pd.n]:null, pn=pendientesN()[0];
@@ -1531,7 +1541,7 @@ function vHoy(){
     if(ui.turno==="noche") return `<div class="stack">${h}${vSeguimiento("noche")}${vNoche()}${vReto()}</div>`;
   }
   h+=vSeguimiento(hayNoche?"dia":null);
-  if(S.cierre&&S.cierre.fecha===today) h+=`<div class="banner"><h3>¡Vuelta ${S.cierre.vuelta} cerrada! 🎉</h3><p>Se dieron las ${TOTAL} charlas. La vuelta ${S.vuelta} arranca otra vez con la charla 01.</p></div>`;
+  if(S.cierre&&S.cierre.fecha===today) h+=`<div class="banner"><h3>¡Vuelta ${S.cierre.vuelta} cerrada! 🎉</h3><p>Se dieron las ${S.cierre.total||""} charlas. Ahora sigue el catálogo de ${S.charlas.length} charlas, desde la 01.</p></div>`;
   if(dia===0) h+=vPrevia(); else if(dia===6&&!ui.weekday&&!hayTurnos()) h+=vSabado(); else h+=vDiaNormal(dia===6&&!hayTurnos());
   h+=vReto();
   return `<div class="stack">${h}</div>`;
@@ -1622,7 +1632,7 @@ function vPrevia(){
   if(hayTurnos()){ const pn=pendientesN()[0]; const quienN=pn?filaNoche().find(x=>x!==pr.por&&disponible(x,fe,"Noche")):null;
     if(pn) nocheTxt=`<section class="card"><h3>🌙 Grupo de noche · ${fDia(fe)}</h3><p>Charla <b>${pad(pn.n)} · ${esc(temaDe(pn.n))}</b>${quienN?`, la da <b>${esc(corto(quienN))}</b>`:""}${lugarNoche?` en <b>${esc(lugarNoche(fe))}</b>`:""}.</p></section>`; }
   const acc=`<p class="wide note" style="margin:0">📷 El ${fDia(fe)} aquí aparece el botón para agregar la foto. Mientras tanto ya pueden ver la hoja, el resumen y las preguntas.</p><button class="btn navy" data-act="timer" data-s="300" data-l="Charla ${pad(n)}">Cronómetro 5 min</button>`;
-  return `<div class="banner"><p style="margin:0"><b>Hoy no hay charla.</b> Así queda lista la del ${fDia(fe)}:</p><button class="btn hot" style="width:100%;margin-top:10px" data-act="pruebaOn" data-f="${fe}">🧪 Probar todo como si fuera el ${fDia(fe)}</button><p class="note" style="margin:6px 0 0">Puedes agregar foto, enviar por WhatsApp, marcar «No llegó», compromisos y preguntas. Al salir de la prueba no queda nada guardado.</p></div>`
+  return `<div class="banner"><p style="margin:0"><b>Hoy no hay charla.</b> Así queda lista la del ${fDia(fe)}:</p></div>`
     +tagCard(n,pr.por,`Le toca el ${fDia(fe)}`,acc,lugarDe(fe)).replace("Charla de hoy","Próxima charla · "+fDia(fe))
     +nocheTxt+docCharla(n,"c"+n)+grupo(n,"pv"+n);
 }
@@ -1713,9 +1723,9 @@ function vPrograma(){
    <p class="note">Vuelta ${S.vuelta}: ${hechasN()} de ${TOTAL} impartidas.${vc?` Vueltas cerradas: ${vc}.`:""} Las fechas y personas se recalculan solas con las faltas, permisos y vacaciones. Toca una charla para ver su hoja.</p>
    ${(()=>{const f=faltanPorPasar();return f.length?`<p class="note">Faltan por pasar en esta vuelta: ${f.map(corto).map(esc).join(", ")}.</p>`:""})()}
    ${resumenComp()}
-   <details class="card"><summary><b>Siguiente vuelta: catálogo de 54 charlas</b> <span class="note">(toca para ver)</span></summary>
-    <p class="note" style="margin-top:8px">Cuando se cierre esta vuelta de 31, se sigue con este catálogo, también en orden y sin saltar ninguna.</p>
-    <div class="list">${TEMAS54.map((tm,i)=>`<div class="item" style="display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><b style="min-width:2em;color:var(--navy)">${pad(i+1)}</b><span>${esc(tm)}</span></div>`).join("")}</div></details>
+   <details class="card"><summary><b>Siguiente vuelta: catálogo de ${S.charlas.length===31?54:31} charlas</b> <span class="note">(toca para ver)</span></summary>
+    <p class="note" style="margin-top:8px">Cuando se den las ${S.charlas.length} de esta vuelta, se sigue con este catálogo, en orden y sin saltar ninguna. Los que no alcanzaron a pasar quedan primero en la fila.</p>
+    <div class="list">${(S.charlas.length===31?TEMAS54:TEMAS.slice(1)).map((tm,i)=>`<div class="item" style="display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><b style="min-width:2em;color:var(--navy)">${pad(i+1)}</b><span>${esc(tm)}</span></div>`).join("")}</div></details>
    ${hayTurnos()?`<p class="note">🌙 Grupo de noche: vuelta ${N0().vuelta}, van ${hechasNoche()} de ${TOTAL}${pendientesN()[0]?` (sigue la ${pad(pendientesN()[0].n)})`:""}.</p>`:""}
    <div class="list">${rows.map(c=>{
      const r=S.reg[c.n]; const idx=pend.findIndex(x=>x.n===c.n);
@@ -2080,7 +2090,7 @@ function vCiclo(){
    </div>
    <button class="btn navy" style="width:100%" data-act="cicloAplicar">Corregir y recalcular</button></section>`;
 }
-function vPruebaAj(){
+function vPruebaAj(){ return "";
   const p=pendientes()[0], pr=p?proyeccion()[p.n]:null, sug=PRUEBA||(pr&&pr.fecha)||ymd(addD(pymd(today),1));
   return `<section class="card"><h3>🧪 Modo prueba</h3>
    <p class="note">Usa la página como si fuera otro día para practicar: foto, WhatsApp, «No llegó», grupo de noche, MDD, compromisos y preguntas. <b>Nada se guarda</b> ni se envía a Google.</p>
@@ -2104,7 +2114,7 @@ function vAjustes(){
 }
 
 /* ---------- render ---------- */
-function render(){
+function render(){ try{TOTAL=S.charlas.length}catch(e){}
   const a=document.activeElement;
   if(a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&(a.type==="text"||a.type==="number")))){pendingRender=true;return}
   MDDL=calMDD(listaMDD());
@@ -2114,8 +2124,9 @@ function render(){
   $("#vueltaTxt").textContent=`Vuelta ${S.vuelta}`;
     const verN=tab==="charlas"&&ui.turno==="noche"&&ui.cvista!=="todo"; const hx=verN?hechasNoche():hn;
   $("#vueltaTxt").textContent=verN?`Noche · vuelta ${N0().vuelta}`:`Vuelta ${S.vuelta}`;
-  $("#progTxt").textContent=`${hx}/${TOTAL}`;
-  $("#barFill").style.width=(hx/TOTAL*100)+"%";
+  const tx=verN?listaNoche().length:TOTAL;
+  $("#progTxt").textContent=`${hx}/${tx}`;
+  $("#barFill").style.width=(hx/tx*100)+"%";
   const sy=$("#sync"); sy.className="sync "+(modo==="compartido"?"on":(modo==="local"||modo==="lectura")?"local":"");
   sy.innerHTML=`<i></i>${modo==="compartido"?"En línea":modo==="lectura"?"Solo lectura":modo==="local"?"Solo este dispositivo":"Conectando…"}`;
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
@@ -2153,7 +2164,7 @@ function fondoBanda(ctx,foto,x,y,w,h,nv){
 function chevrones(ctx,x,y,s,col){ctx.fillStyle=col;for(let k=0;k<2;k++){const ox=x+k*s*0.62;ctx.beginPath();ctx.moveTo(ox,y);ctx.lineTo(ox+s*0.42,y);ctx.lineTo(ox+s*0.86,y+s/2);ctx.lineTo(ox+s*0.42,y+s);ctx.lineTo(ox,y+s);ctx.lineTo(ox+s*0.44,y+s/2);ctx.closePath();ctx.fill()}}
 async function componer(f){
   try{await Promise.all([document.fonts.load('800 80px "Barlow Condensed"'),document.fonts.load('700 40px "Barlow Condensed"'),document.fonts.load('600 30px Barlow'),document.fonts.load('400 30px Barlow')])}catch(e){}
-  const tv=temaSem(f.fecha||today);
+  const tv=temaDia(f.fecha||today);
   const [foto,logo]=await Promise.all([cargarImg(FONDOS[tv]||FONDOS[0]),cargarImg(LOGO_PT)]);
   const W=1080, M=56, img=f.img;
   const ratio=img.naturalHeight/img.naturalWidth; let ph=0;
@@ -2215,8 +2226,9 @@ async function blobPequeno(cv){
   return await aBlob(c,0.5);
 }
 const aDataURL=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
+function corta(p){ p=String(p); if(p.length<=110) return p; const c=p.slice(0,110); const k=Math.max(c.lastIndexOf(". "),c.lastIndexOf("; "),c.lastIndexOf(", ")); return (k>60?c.slice(0,k):c.slice(0,c.lastIndexOf(" ")))+"…" }
 function textoWA(f){
-  return `✅ *Charla SSO de 5 minutos*${f.tipo==="noche"?" · 🌙 Turno de noche":""}\n*Tema:* ${pad(f.n)} · ${temaDe(f.n)}\n*Colaborador:* ${corto(f.por)}\n*Área:* ${f.area}\n*Fecha:* ${cap(fCompleto(f.fecha))}${f.asist?`\n*Asistentes:* ${f.asist}`:""}\n\n*Resumen:*\n${resumen(f.n,f.vuelta||S.vuelta).map(p=>"• "+p).join("\n")}${(()=>{const c=compDe(f.fecha,f.tipo==="noche"?"noche":"dia");return c?`\n\n🤝 *Compromiso:* ${c.que}\n*Responsable:* ${quienTxt(c.quien)} · se revisa el ${fCorto(c.para)}`:""})()}`;
+  return `✅ *Charla SSO de 5 minutos*${f.tipo==="noche"?" · 🌙 Turno de noche":""}\n*Tema:* ${pad(f.n)} · ${temaDe(f.n)}\n*Colaborador:* ${corto(f.por)}\n*Área:* ${f.area}\n*Fecha:* ${cap(fCompleto(f.fecha))}${f.asist?`\n*Asistentes:* ${f.asist}`:""}\n\n*Resumen:*\n${resumen(f.n,f.vuelta||S.vuelta).map(p=>"• "+corta(p)).join("\n")}${(()=>{const c=compDe(f.fecha,f.tipo==="noche"?"noche":"dia");return c?`\n\n🤝 *Compromiso:* ${c.que}\n*Responsable:* ${quienTxt(c.quien)} · se revisa el ${fCorto(c.para)}`:""})()}`;
 }
 function pedirFoto(n,por,card,tipo,reemplazaId){
   const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
@@ -2490,16 +2502,16 @@ document.addEventListener("click",async e=>{
       commit(s=>{if(!s.personas.includes(v))s.personas.push(v);(s.mapaTurnos=s.mapaTurnos||{})[k]=v},`${corto(v)} agregado y asignado en el calendario`); break; }
     case "cicloAplicar": {
       const N=+$("#cicN").value, por=$("#cicPor").value, fe=$("#cicFecha").value, gr=$("#cicGrupo").value;
-      if(gr==="noche"){ if(!(N>=1&&N<=TOTAL)||!por||!fe){toast("Completa número, colaborador y fecha.");break}
+      if(gr==="noche"){ if(!listaNoche().some(c=>c.n===N)||!por||!fe){toast("Completa número, colaborador y fecha.");break}
         confirmar(`¿Grupo de noche: dejar la ${pad(N)} como la última, dada por ${esc(corto(por))} el ${fCorto(fe)}?`,"Sí, corregir",()=>commit(s=>{const nn=N0(s);
-          for(let k=1;k<=TOTAL;k++){ if(k<N){ if(!nn.reg[k]?.ok) nn.reg[k]={ok:true,fecha:null,por:"",nota:"Registrada antes"} } else if(k>N) delete nn.reg[k]; }
+          listaNoche(s).forEach(({n:k})=>{ if(k<N){ if(!nn.reg[k]?.ok) nn.reg[k]={ok:true,fecha:null,por:"",nota:"Registrada antes"} } else if(k>N) delete nn.reg[k]; });
           nn.reg[N]={ok:true,fecha:fe,por}; if(!nn.inicio) nn.inicio=fe; s.hist.push({vuelta:nn.vuelta,n:N,fecha:fe,por,tipo:"noche",nota:"Corrección"});
         },`Grupo de noche: sigue la ${pad(N%TOTAL+1)}.`)); break; }
-      if(!(N>=1&&N<=TOTAL)||!por||!fe){toast("Completa número, colaborador y fecha.");break}
-      confirmar(`¿Dejar la charla ${pad(N)} como la última, dada por ${esc(corto(por))} el ${fCorto(fe)}? Hoy seguirá la ${pad(N%TOTAL+1)}.`,"Sí, corregir",()=>commit(s=>{
-        for(let k=1;k<=TOTAL;k++){ if(k<N){ if(!s.reg[k]?.ok) s.reg[k]={ok:true,fecha:null,por:"",nota:"Registrada antes"} } else if(k>N) delete s.reg[k]; }
+      if(!S.charlas.some(c=>c.n===N)||!por||!fe){toast("Completa número, colaborador y fecha.");break}
+      confirmar(`¿Dejar la charla ${pad(N)} como la última, dada por ${esc(corto(por))} el ${fCorto(fe)}? Después sigue la siguiente.`,"Sí, corregir",()=>commit(s=>{
+        s.charlas.forEach(({n:k})=>{ if(k<N){ if(!s.reg[k]?.ok) s.reg[k]={ok:true,fecha:null,por:"",nota:"Registrada antes"} } else if(k>N) delete s.reg[k]; });
         s.reg[N]={ok:true,fecha:fe,por}; s.hist=s.hist.filter(h=>!(h.vuelta===s.vuelta&&h.n===N&&h.tipo==="charla")); s.hist.push({vuelta:s.vuelta,n:N,fecha:fe,por,tipo:"charla",nota:"Corrección"}); s.cover=null;
-      },`Listo: la última fue la ${pad(N)}. Sigue la ${pad(N%TOTAL+1)}.`)); break; }
+      },`Listo: la última fue la ${pad(N)}. Sigue la siguiente.`)); break; }
     case "copiaBajar": {
       const blob=new Blob([JSON.stringify({app:"charlas-mdd",fecha:today,estado:S})],{type:"application/json"});
       const nombre=`copia-charlas-mdd-${today}.json`;
@@ -2728,8 +2740,24 @@ function alDia1211(){
     s.fix1211=true;
   });
 }
+function limpiarPruebas1214(){
+  if(S.fix1214||new Date()<new Date(2026,11,14)) return;
+  const corte=new Date(2026,11,14).getTime();
+  const tsId=(id,pre)=>{const m=String(id||"").match(/t(\d{12,})$/);return m?+m[1]:null};
+  const malas=(S.fotos||[]).filter(x=>x.fecha>="2026-12-14"&&(tsId(x.id)||0)<corte&&tsId(x.id));
+  commit(s=>{
+    malas.forEach(m=>{
+      if(m.tipo==="noche"){ const nn=N0(s); if(nn.reg[m.n]&&nn.reg[m.n].fecha===m.fecha) delete nn.reg[m.n]; }
+      else if(s.reg[m.n]&&s.reg[m.n].fecha===m.fecha) delete s.reg[m.n];
+      s.hist=s.hist.filter(h=>!(h.fecha===m.fecha&&h.n===m.n));
+    });
+    s.fotos=(s.fotos||[]).filter(x=>!malas.includes(x));
+    s.ausencias=(s.ausencias||[]).filter(a=>{const ts=parseInt(String(a.id||"").slice(1,-1),36);return !(a.desde>="2026-12-14"&&ts&&ts<corte)});
+    s.comp=[]; s.pts=[]; s.fix1214=true;
+  });
+}
 function correccion(){
-  alDia1211();
+  alDia1211(); limpiarPruebas1214();
   if(!S.fix1212) commit(s=>{s.personas=s.personas.filter(p=>!/^MARIO JESUS/.test(p)); s.mddRep=s.mddRep||{}; if(!s.mddRep["26-27"]) s.mddRep["26-27"]="HENRY DANIEL CHARUC RIAN"; s.fix1212=true});
   if(S.noche&&S.noche.inicio==="2026-12-12"&&!S.hist.some(h=>h.tipo==="noche"&&h.fecha>="2026-12-12")) commit(s=>{N0(s).inicio=ARRANQUE});
   if(S.fix1027||S.vuelta!==1||!S.reg[22]?.ok||S.reg[23]?.ok||today<"2026-10-27") return;
