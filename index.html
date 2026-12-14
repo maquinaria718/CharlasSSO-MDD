@@ -725,7 +725,7 @@ const siguienteLista=l=>(l&&l.length===31)?LISTA54():LISTA31();
 const listaNoche=(s=S)=>N0(s).charlas||s.charlas;
 function pendientes(){return S.charlas.filter(c=>!S.reg[c.n]?.ok).sort((a,b)=>a.n-b.n)}
 const hechasN=()=>S.charlas.filter(c=>S.reg[c.n]?.ok).length;
-const histHoy=()=>S.hist.filter(h=>h.fecha===today&&h.tipo!=="cierre");
+const histHoy=()=>S.hist.filter(h=>h.fecha===today&&h.tipo!=="cierre"&&h.n&&(h.tipo!=="charla"||S.reg[h.n]?.ok));
 function personas(){
   const l=[...S.personas];
   (S.sab?.turno||[]).forEach(x=>{if(x&&!l.includes(x))l.push(x)});
@@ -2765,8 +2765,11 @@ function reinicioLunes(){
     s.fix1214c=true;
   });
 }
+function limpiarHist(){
+  if(S.hist.some(h=>h.fecha&&h.tipo!=="cierre"&&!h.n)) commit(s=>{s.hist=s.hist.filter(h=>h.tipo==="cierre"||h.n||!h.fecha)});
+}
 function correccion(){
-  alDia1211(); limpiarPruebas1214(); reinicioLunes();
+  alDia1211(); limpiarPruebas1214(); reinicioLunes(); limpiarHist();
   if(!S.fix1212) commit(s=>{s.personas=s.personas.filter(p=>!/^MARIO JESUS/.test(p)); s.mddRep=s.mddRep||{}; if(!s.mddRep["26-27"]) s.mddRep["26-27"]="HENRY DANIEL CHARUC RIAN"; s.fix1212=true});
   if(S.noche&&S.noche.inicio==="2026-12-12"&&!S.hist.some(h=>h.tipo==="noche"&&h.fecha>="2026-12-12")) commit(s=>{N0(s).inicio=ARRANQUE});
   if(S.fix1027||S.vuelta!==1||!S.reg[22]?.ok||S.reg[23]?.ok||today<"2026-10-27") return;
