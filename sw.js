@@ -1,6 +1,6 @@
 // Charlas SSO - MDD: permite instalar la app y abrirla aunque no haya señal.
-const CACHE = "charlas-mdd-v8";
-const BASE = ["./", "./index.html", "./manifest.webmanifest", "./iconos/icon-192.png", "./iconos/icon-512.png", "./iconos/apple-touch-icon.png", "./portada.png", "./iconos/icon-maskable-512.png", "./fondos/v0.jpg"];
+const CACHE = "charlas-mdd-v10";
+const BASE = ["./", "./index.html", "./manifest.webmanifest", "./iconos/icon-192.png", "./iconos/icon-512.png", "./iconos/apple-touch-icon.png", "./portada.png", "./iconos/icon-maskable-512.png", "./fondos/v0.jpg", "./paginas/hojas1.js", "./paginas/hojas2.js", "./paginas/hojas3.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
@@ -17,7 +17,7 @@ self.addEventListener("fetch", e => {
   if (!propio && !libreria) return; // Google Sheets, Supabase, etc. van directo a internet
   if (propio) {
     // Primero internet (para recibir cambios), si no hay señal usa lo guardado
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); return r; })
+    e.respondWith(fetch(req, { cache: "no-cache" }).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); return r; })
       .catch(() => caches.match(req).then(r => r || caches.match("./index.html"))));
   } else {
     // Librerías: lo guardado primero
