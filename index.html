@@ -605,7 +605,7 @@ function corto(name){
 let today=ymd(new Date());
 let PRUEBA=null, S_REAL=null, ADELANTO=false;
 function temaDia(fecha){ try{ return ((Math.round((pymd(fecha||today)-pymd("2026-12-14"))/86400000)%5)+5)%5 }catch(e){return 0} }
-function temaSem(fecha){ try{ const a=pymd("2026-12-14"); const d=pymd(fecha||today); const l=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)); const w=Math.round((l-a)/(7*86400000)); return ((w%5)+5)%5 }catch(e){return 0} }
+function temaSem(fecha){ return 0; try{ const a=pymd("2026-12-14"); const d=pymd(fecha||today); const l=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)); const w=Math.round((l-a)/(7*86400000)); return ((w%5)+5)%5 }catch(e){return 0} }
 function nowD(){ if(PRUEBA){const d=pymd(PRUEBA);d.setHours(7,0,0,0);today=PRUEBA;return d}
   let d=new Date(); ADELANTO=false;
   try{ let k=0; while(!esDiaCharla(d)&&k<7){ d=addD(d,1); d.setHours(7,0,0,0); k++; } ADELANTO=k>0; }catch(e){}
@@ -2162,7 +2162,92 @@ function fondoBanda(ctx,foto,x,y,w,h,nv){
     const g=ctx.createLinearGradient(0,y,0,y+h); g.addColorStop(0,"rgba(12,24,33,.80)"); g.addColorStop(1,"rgba(12,24,33,.93)"); ctx.fillStyle=g; ctx.fillRect(x,y,w,h); }
 }
 function chevrones(ctx,x,y,s,col){ctx.fillStyle=col;for(let k=0;k<2;k++){const ox=x+k*s*0.62;ctx.beginPath();ctx.moveTo(ox,y);ctx.lineTo(ox+s*0.42,y);ctx.lineTo(ox+s*0.86,y+s/2);ctx.lineTo(ox+s*0.42,y+s);ctx.lineTo(ox,y+s);ctx.lineTo(ox+s*0.44,y+s/2);ctx.closePath();ctx.fill()}}
+const NV0="#162A36", OR0="#FE6F17";
+function cubrir(ctx,im,x,y,w,h){ if(!im) return; const s=Math.max(w/im.naturalWidth||w/im.width,h/im.naturalHeight||h/im.height); const iw=(im.naturalWidth||im.width)*s, ih=(im.naturalHeight||im.height)*s; ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip(); ctx.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih); ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+const FC=(w,sz)=>`${w} ${sz}px "Barlow Condensed", "Arial Narrow", sans-serif`, FB=(w,sz)=>`${w} ${sz}px Barlow, Arial, sans-serif`;
+function lineasTema(ctx,f,font,maxW,max){ ctx.font=font; let L=envolver(ctx,temaDe(f.n).toUpperCase(),maxW); if(L.length>max){L=L.slice(0,max);L[max-1]=L[max-1].replace(/\s*\S*$/,"")+"…"} return L; }
+function datosCharla(f){ const d=[["Colaborador",corto(f.por)],["Área",f.area||""],["Fecha",cap(fCompleto(f.fecha))]]; if(f.asist) d.push(["Asistentes",String(f.asist)]); return d; }
+async function componerOtro(f,tv){
+  const W=1080,H=1350,M=60; const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const ctx=cv.getContext("2d");
+  const [foto,logo,est,mont]=await Promise.all([cargarImg(FONDOS[tv]||FONDOS[0]),cargarImg(LOGO_PT),cargarImg(ESTRELLA),cargarImg(MONTANAS_PT)]);
+  const img=f.img, titulo=("Charla SSO de 5 minutos"+(f.tipo==="noche"?" · Noche":"")).toUpperCase(), lema="UN SOLO EQUIPO HACIA LA CIMA  ·  TEMPORADA 2026-2027";
+  const filas=datosCharla(f);
+  if(tv===1){ // Foto completa con texto encima
+    cubrir(ctx,img,0,0,W,H);
+    let g=ctx.createLinearGradient(0,0,0,260); g.addColorStop(0,"rgba(12,24,33,.85)"); g.addColorStop(1,"rgba(12,24,33,0)"); ctx.fillStyle=g; ctx.fillRect(0,0,W,260);
+    g=ctx.createLinearGradient(0,H*0.38,0,H); g.addColorStop(0,"rgba(12,24,33,0)"); g.addColorStop(.35,"rgba(12,24,33,.82)"); g.addColorStop(1,"rgba(12,24,33,.97)"); ctx.fillStyle=g; ctx.fillRect(0,H*0.38,W,H*0.62);
+    if(est) ctx.drawImage(est,M-8,40,70,70);
+    ctx.fillStyle="#fff"; ctx.font=FC(800,44); ctx.fillText(titulo,M+78,92);
+    if(logo){const lh=58,lw=logo.width*lh/logo.height; ctx.drawImage(logo,W-M-lw,46,lw,lh)}
+    const L=lineasTema(ctx,f,FC(800,70),W-M*2-40,3);
+    let y=H-110-filas.length*58-L.length*74-40;
+    ctx.fillStyle=OR0; ctx.fillRect(M,y-150,10,150+L.length*74);
+    ctx.font=FC(800,170); ctx.fillStyle=OR0; ctx.fillText(pad(f.n),M+34,y);
+    ctx.font=FC(800,70); ctx.fillStyle="#fff"; L.forEach((l,i)=>ctx.fillText(l,M+34,y+72+i*74));
+    y+=L.length*74+70;
+    filas.forEach(([k,v])=>{ctx.font=FB(500,30);ctx.fillStyle="rgba(255,255,255,.7)";ctx.fillText(k,M+34,y);ctx.font=FC(700,42);ctx.fillStyle="#fff";ctx.fillText(v,M+250,y+2);y+=58});
+    ctx.fillStyle=OR0; ctx.fillRect(0,H-70,W,70); ctx.fillStyle="#fff"; ctx.font=FC(800,32); ctx.textAlign="center"; ctx.fillText(lema,W/2,H-24); ctx.textAlign="left";
+  } else if(tv===2){ // Clara con foto enmarcada
+    ctx.fillStyle="#F2F0EC"; ctx.fillRect(0,0,W,H);
+    if(mont){ ctx.globalAlpha=.35; const mh=mont.height*W/mont.width; ctx.drawImage(mont,0,H-90-mh,W,mh); ctx.globalAlpha=1; }
+    ctx.fillStyle=NV0; ctx.fillRect(0,0,W,150); ctx.fillStyle=OR0; ctx.fillRect(0,150,W,10);
+    chevrones(ctx,M,56,40,OR0); ctx.fillStyle="#fff"; ctx.font=FC(800,46); ctx.fillText(titulo,M+76,95);
+    if(logo){const lh=62,lw=logo.width*lh/logo.height; ctx.drawImage(logo,W-M-lw,44,lw,lh)}
+    const fx=M,fy=200,fw=W-M*2,fh=560;
+    ctx.save(); ctx.shadowColor="rgba(0,0,0,.28)"; ctx.shadowBlur=30; ctx.shadowOffsetY=10; ctx.fillStyle="#fff"; ctx.fillRect(fx-14,fy-14,fw+28,fh+28); ctx.restore();
+    cubrir(ctx,img,fx,fy,fw,fh);
+    let y=fy+fh+70;
+    ctx.fillStyle=OR0; ctx.fillRect(M,y,170,150); ctx.fillStyle="#fff"; ctx.font=FC(800,120); ctx.textAlign="center"; ctx.fillText(pad(f.n),M+85,y+120); ctx.textAlign="left";
+    const L=lineasTema(ctx,f,FC(800,56),W-M*2-210,3); ctx.fillStyle=NV0; ctx.font=FC(800,56);
+    const ty=y+75-(L.length-1)*30+18; L.forEach((l,i)=>ctx.fillText(l,M+200,ty+i*60));
+    y+=200;
+    filas.forEach(([k,v])=>{ctx.font=FB(600,30);ctx.fillStyle="#6B7780";ctx.fillText(k,M,y);ctx.font=FC(700,42);ctx.fillStyle=NV0;ctx.fillText(v,M+230,y+2);y+=56});
+    ctx.fillStyle=NV0; ctx.fillRect(0,H-80,W,80); ctx.fillStyle=OR0; ctx.font=FC(800,34); ctx.textAlign="center"; ctx.fillText(lema,W/2,H-28); ctx.textAlign="left";
+  } else if(tv===3){ // Corte diagonal
+    fondoBanda(ctx,foto,0,0,W,H,NV0);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(W,0); ctx.lineTo(W,640); ctx.lineTo(0,760); ctx.closePath(); ctx.clip(); cubrir(ctx,img,0,0,W,760); ctx.restore();
+    ctx.fillStyle=OR0; ctx.beginPath(); ctx.moveTo(0,760); ctx.lineTo(W,640); ctx.lineTo(W,662); ctx.lineTo(0,782); ctx.closePath(); ctx.fill();
+    ctx.font=FC(800,40); const tw=Math.min(ctx.measureText(titulo).width,W-M*2-330);
+    ctx.fillStyle="rgba(22,42,54,.88)"; rrect(ctx,M-10,40,tw+110,80,40); ctx.fill();
+    if(est) ctx.drawImage(est,M+6,50,60,60); ctx.fillStyle="#fff"; ctx.fillText(titulo,M+80,94,tw);
+    if(logo){const lh=50,lw=logo.width*lh/logo.height; ctx.fillStyle="rgba(22,42,54,.88)"; rrect(ctx,W-M-lw-30,40,lw+40,80,40); ctx.fill(); ctx.drawImage(logo,W-M-lw-10,55,lw,lh)}
+    let y=850;
+    ctx.font=FC(800,190); ctx.lineWidth=6; ctx.strokeStyle=OR0; ctx.strokeText(pad(f.n),M,y+120);
+    const L=lineasTema(ctx,f,FC(800,62),W-M*2-250,3); ctx.fillStyle="#fff"; ctx.font=FC(800,62);
+    L.forEach((l,i)=>ctx.fillText(l,M+250,y+60+i*66-(L.length-1)*20));
+    y+=200;
+    filas.forEach(([k,v],i)=>{ctx.fillStyle=i%2?"rgba(255,255,255,.04)":"rgba(255,255,255,.09)";ctx.fillRect(M-10,y-40,W-M*2+20,56);ctx.font=FB(500,28);ctx.fillStyle="rgba(255,255,255,.7)";ctx.fillText(k,M+6,y);ctx.font=FC(700,40);ctx.fillStyle="#fff";ctx.fillText(v,M+240,y+2);y+=56});
+    ctx.fillStyle=OR0; ctx.font=FC(800,34); ctx.textAlign="center"; ctx.fillText(lema,W/2,H-34); ctx.textAlign="left";
+    ctx.fillStyle=OR0; ctx.fillRect(W/2-60,H-80,120,4);
+  } else { // Polaroid sobre el volcán
+    fondoBanda(ctx,foto,0,0,W,H,NV0);
+    if(est){ ctx.save(); ctx.shadowColor=OR0; ctx.shadowBlur=30; ctx.drawImage(est,M-6,36,72,72); ctx.restore(); }
+    ctx.fillStyle="#fff"; ctx.font=FC(800,46); ctx.fillText(titulo,M+82,90);
+    if(logo){const lh=60,lw=logo.width*lh/logo.height; ctx.drawImage(logo,W-M-lw,42,lw,lh)}
+    const pw=820, phh=640, px=(W-pw)/2, py=175;
+    ctx.save(); ctx.translate(W/2,py+(phh+130)/2); ctx.rotate(-0.035); ctx.translate(-W/2,-(py+(phh+130)/2));
+    ctx.shadowColor="rgba(0,0,0,.5)"; ctx.shadowBlur=36; ctx.shadowOffsetY=14; ctx.fillStyle="#fff"; ctx.fillRect(px-26,py-26,pw+52,phh+130); ctx.shadowColor="transparent";
+    cubrir(ctx,img,px,py,pw,phh);
+    ctx.fillStyle=NV0; const cap1=temaDe(f.n).toUpperCase(); ctx.textAlign="center";
+    let fs=56; ctx.font=FC(800,fs); while(ctx.measureText(cap1).width>pw-20&&fs>36){fs-=2;ctx.font=FC(800,fs)}
+    if(ctx.measureText(cap1).width>pw-20){ const L2=envolver(ctx,cap1,pw-20).slice(0,2); L2.forEach((l,i)=>ctx.fillText(l,W/2,py+phh+50+i*(fs+4))); } else ctx.fillText(cap1,W/2,py+phh+72); ctx.textAlign="left";
+    ctx.restore();
+    ctx.fillStyle=OR0; ctx.beginPath(); ctx.arc(px+pw-10,py+10,82,0,Math.PI*2); ctx.fill(); ctx.strokeStyle="#fff"; ctx.lineWidth=6; ctx.stroke();
+    ctx.fillStyle="#fff"; ctx.font=FC(800,100); ctx.textAlign="center"; ctx.fillText(pad(f.n),px+pw-10,py+46); ctx.textAlign="left";
+    let y=py+phh+190;
+    chevrones(ctx,M,y-34,30,OR0);
+    filas.forEach(([k,v])=>{ctx.font=FB(500,30);ctx.fillStyle="rgba(255,255,255,.72)";ctx.fillText(k,M+60,y);ctx.font=FC(700,42);ctx.fillStyle="#fff";ctx.fillText(v,M+290,y+2);y+=56});
+    ctx.fillStyle=OR0; ctx.fillRect(0,H-74,W,74); ctx.fillStyle="#fff"; ctx.font=FC(800,32); ctx.textAlign="center"; ctx.fillText(lema,W/2,H-26); ctx.textAlign="left";
+  }
+  return cv;
+}
 async function componer(f){
+  try{await Promise.all([document.fonts.load('800 80px "Barlow Condensed"'),document.fonts.load('700 40px "Barlow Condensed"'),document.fonts.load('600 30px Barlow'),document.fonts.load('500 30px Barlow')])}catch(e){}
+  const tv0=temaDia(f.fecha||today); if(tv0>0) return componerOtro(f,tv0);
+  return componerBase(f);
+}
+async function componerBase(f){
   try{await Promise.all([document.fonts.load('800 80px "Barlow Condensed"'),document.fonts.load('700 40px "Barlow Condensed"'),document.fonts.load('600 30px Barlow'),document.fonts.load('400 30px Barlow')])}catch(e){}
   const tv=temaDia(f.fecha||today);
   const [foto,logo]=await Promise.all([cargarImg(FONDOS[tv]||FONDOS[0]),cargarImg(LOGO_PT)]);
@@ -2179,7 +2264,7 @@ async function componer(f){
   cv.width=W; cv.height=ph+bandH;
   const sw=img.naturalWidth, sh=Math.min(img.naturalHeight,Math.round(sw*ph/W)), sy=Math.round((img.naturalHeight-sh)/2);
   ctx.drawImage(img,0,sy,sw,sh,0,0,W,ph);
-  const _cs=getComputedStyle(document.documentElement), _nv=_cs.getPropertyValue("--navy").trim()||"#162A36", _or=_cs.getPropertyValue("--orange").trim()||"#FE6F17", _oa=_cs.getPropertyValue("--on-acc").trim()||"#FFFFFF";
+  const _nv=NV0, _or=OR0, _oa="#FFFFFF";
   fondoBanda(ctx,foto,0,ph,W,bandH,_nv);
   const deco=await cargarImg(DECOS[tv]), est=await cargarImg(ESTRELLA);
 
