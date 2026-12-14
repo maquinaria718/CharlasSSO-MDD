@@ -1797,7 +1797,7 @@ function vMDD(){
      </div>
    ${b.cambio?`<section class="card"><h3>Sin MDD esta semana</h3><p>No hubo reunión por cambio de representante. El tema pasó a la siguiente reunión.</p><button class="link" data-act="mddDeshacer" data-ini="${b.ini}">Deshacer</button></section>`:`
    <section class="card">
-    ${S.mddReg[b.ini]?.estado==="dado"?`<p class="fest" style="margin:0">✓ MDD dado el ${fCorto(S.mddReg[b.ini].fecha)}</p><button class="link" data-act="mddDeshacer" data-ini="${b.ini}">Deshacer</button>`
+    ${S.mddReg[b.ini]?.estado==="dado"?`<p class="fest" style="margin:0">✓ MDD dado el ${fCorto(S.mddReg[b.ini].fecha)}</p>`
     :b.ini>today?`<p class="note" style="margin:0">Se registra cuando llegue la semana.</p>`:`<div class="row"><button class="btn go" style="flex:1" data-act="mddDado" data-i="${i}">Marcar MDD como dado</button></div>
       <p style="margin:10px 0 0"><button class="link" data-act="mddCambio" data-i="${i}">No se dio por cambio de representante</button></p>`}</section>
    ${b.pags&&b.pags.length?visor("m"+b.ini,b.pags,"Material del Momento de Diálogo: "+b.sso):""}
@@ -1809,30 +1809,21 @@ function renombrarEstado(s,viejo,nuevo){
   Object.keys(s).forEach(k=>delete s[k]); Object.assign(s,r);
 }
 function vColaboradores(){
-  const q=filaActual();
   const nc=hayTurnos()?nombresCalendario():[], m=hayTurnos()?mapaTurnos():{};
-  const enExcel=new Set(Object.values(m).filter(Boolean));
-  const fila=(p,sub)=>ui.ren===p?`<div class="srow"><input type="text" id="renNom" value="${esc(titulo(p))}" aria-label="Nombre completo" style="flex:1"><button class="btn sm navy" data-act="pRen" data-p="${esc(p)}">Guardar</button><button class="btn sm" data-act="pRenNo">✕</button></div>`
-    :`<div class="srow"><span><b>${esc(titulo(p))}</b>${sub?`<br><span class="muted">${sub}</span>`:""}</span><span style="white-space:nowrap"><button class="mini-b" data-act="pRenSi" data-p="${esc(p)}" aria-label="Cambiar el nombre de ${esc(corto(p))}">✏️</button> <button class="mini-b del" data-act="pDel" data-i="${S.personas.indexOf(p)}" aria-label="Quitar a ${esc(corto(p))}">✕</button></span></div>`;
-  let h=`<section class="card"><h3>Colaboradores</h3>`;
-  if(nc.length){
-    h+=``;
-    const areas=[...new Set(nc.map(x=>x.area))];
-    areas.forEach(ar=>{
-      h+=`<h4 style="margin:12px 0 4px">${esc(ar)}</h4>`;
-      nc.filter(x=>x.area===ar).forEach((x,i)=>{const k=x.area+"|"+x.nombre, p=m[k];
-        if(p&&S.personas.includes(p)) h+=fila(p,`En el Excel: ${esc(x.nombre)}`);
-        else h+=`<div class="srow" style="flex-wrap:wrap;gap:6px"><span style="flex:1 1 100%"><b>${esc(x.nombre)}</b> <span class="muted">· falta su nombre completo</span></span><input type="text" id="mc-${esc(k)}" placeholder="Nombre completo de ${esc(x.nombre)}" aria-label="Nombre completo de ${esc(x.nombre)}" style="flex:1"><button class="btn sm navy" data-act="pAddExcel" data-k="${esc(k)}">Agregar</button></div>`;
-      });
-    });
-    const fuera=S.personas.filter(p=>!enExcel.has(p));
-    if(fuera.length) h+=`<h4 style="margin:12px 0 4px">No están en el Excel de turnos</h4>`+fuera.map(p=>fila(p,"Si ya no trabaja aquí, quítalo con ✕.")).join("");
-  } else {
-    h+=`<p class="note">Cuando subas el Excel de turnos, esta lista se ordena por área según el Excel.</p>`+S.personas.map(p=>fila(p,"")).join("");
-  }
-  h+=`<div class="row" style="margin-top:12px"><input type="text" id="nuevoCol" placeholder="Nombre completo del nuevo colaborador" aria-label="Nuevo colaborador"><button class="btn sm navy" data-act="pAdd">Agregar</button></div>
-   <p class="note" style="margin-top:8px">Siguientes en la fila: ${q.slice(0,5).map(titulo).map(esc).join(" → ")}</p></section>`;
-  return h;
+  const sinN=nc.filter(x=>{const p=m[x.area+"|"+x.nombre];return !(p&&S.personas.includes(p))});
+  const sel=S.personas.includes(ui.colSel)?ui.colSel:"";
+  return `<section class="card"><h3>Colaboradores</h3>
+   <div class="form">
+    <label>Colaborador<select id="colSel" data-colsel="1"><option value="">Elegir…</option>${optPersonas(sel)}</select></label>
+    ${sel?`<label>Nombre completo<input type="text" id="colNom" value="${esc(titulo(sel))}"></label>`:""}
+   </div>
+   ${sel?`<div class="row"><button class="btn navy" style="flex:1" data-act="colRen">Guardar nombre</button><button class="btn" style="flex:1" data-act="colDel">Quitar</button></div>`:""}
+   ${sinN.length?`<div class="form" style="margin-top:14px">
+    <label>En el Excel sin nombre completo<select id="colEx">${sinN.map(x=>`<option value="${esc(x.area+"|"+x.nombre)}">${esc(x.nombre)} · ${esc(x.area)}</option>`).join("")}</select></label>
+    <label>Nombre completo<input type="text" id="colExNom" value=""></label></div>
+    <button class="btn navy" style="width:100%" data-act="colExcel">Agregar</button>`:""}
+   <div class="form" style="margin-top:14px"><label>Nuevo colaborador<input type="text" id="nuevoCol" placeholder="Nombre completo"></label></div>
+   <button class="btn navy" style="width:100%" data-act="pAdd">Agregar</button></section>`;
 }
 function leerAusF(){
   const f=ui.ausF; if(!f) return;
@@ -2059,10 +2050,8 @@ function vLugar(){
   return `<section class="card"><h3>Lugar de la charla</h3>
    <div class="form">
     <label>Esta semana toca en<select id="lugHoy">${L.map((x,i)=>`<option value="${i}" ${x===act?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
-    <label>Lugares, en orden (separados por coma)<input type="text" id="lugLista" value="${esc(L.join(", "))}"></label>
+    <label>Grupo de noche<select id="lugNocheSel">${(()=>{const ops=[];for(let m=1;m<(1<<L.length);m++){const c=L.filter((_,i)=>m&(1<<i));ops.push(c)}const act=lugaresNoche().filter(x=>L.includes(x)).join("|");return ops.map(c=>`<option value="${esc(c.join("|"))}" ${c.join("|")===act?"selected":""}>${esc(c.join(" y "))}</option>`).join("")})()}</select></label>
    </div>
-   <p style="margin:4px 0 6px;font-weight:600">Lugares con luz de noche (el grupo de noche solo recibe ahí)</p>
-   <div class="chips">${L.map(x=>`<label class="chip small" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" class="lugNoche" value="${esc(x)}" ${lugaresNoche().includes(x)?"checked":""}> ${esc(x)}</label>`).join("")}</div>
    <button class="btn navy" style="width:100%;margin-top:12px" data-act="lugGuardar">Guardar</button>
    <p class="note" style="margin-top:10px">${[0,1,2,3].map(k=>{const d=addD(dom,7*k);return `${k===0?"<b>Esta semana</b>":"Semana del "+d.getDate()+" "+MES[d.getMonth()].slice(0,3)}: ☀️ ${esc(lugarDe(ymd(d)))} · 🌙 ${esc(lugarNoche(ymd(d)))}`}).join("<br>")}</p></section>`;
 }
@@ -2075,10 +2064,7 @@ function vTurnos(){
   const aj=(S.turnoAj||[]).filter(x=>x.hasta>=today);
   return `<section class="card"><h3>Calendario de turnos</h3>
    ${hayTurnos()?`${sinAsig.length?`<div class="banner orange"><b>Falta el nombre completo de:</b> ${sinAsig.map(x=>esc(x.nombre)).join(", ")}. Escríbelo en <b>Colaboradores</b>.</div>`:""}
-   <details style="margin-top:10px"><summary class="note">Ver quién es quién en el Excel</summary>
-   ${nombres.map((x,i)=>{const k=x.area+"|"+x.nombre;return `<div class="pdrow"><div><b>${esc(x.nombre)}</b><div class="note">${esc(x.area)}</div></div><select data-mapa="${esc(k)}" aria-label="Quién es ${esc(x.nombre)}"><option value="">¿Quién es?</option>${S.personas.map(p=>`<option value="${esc(p)}" ${m[k]===p?"selected":""}>${esc(corto(p))}</option>`).join("")}</select></div>
-     ${!m[k]?`<div class="row" style="margin:6px 0 8px"><input type="text" id="mn-${i}" placeholder="Nombre completo de ${esc(x.nombre)}" aria-label="Nombre completo"><button class="btn sm navy" data-act="mapaNuevo" data-k="${esc(k)}" data-i="${i}">Agregar</button></div>`:""}`}).join("")}
-   </details>
+
    <h3 style="margin-top:14px">Hoy</h3>${hoyL.map(([p,tt])=>`<div class="srow"><span>${esc(titulo(p))}</span>${tch(tt)}</div>`).join("")||`<p class="note">Sin datos para hoy.</p>`}`
    :`<p class="note">Sin Excel de turnos.</p>`}
    <h3 style="margin-top:14px">Cambiar a alguien de turno</h3>
@@ -2327,6 +2313,7 @@ document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList
 document.addEventListener("change",e=>{const sel=e.target.closest&&e.target.closest("[data-pd]");if(!sel)return;(ui.pd||(ui.pd={}))[sel.dataset.pd]=sel.value;const sh=$("#sheet"),sc=sh.scrollTop;modalPuesta();sh.scrollTop=sc});
 document.addEventListener("change",e=>{const sel=e.target.closest&&e.target.closest("[data-rep]");if(!sel)return;const per=sel.dataset.rep,v=sel.value;commit(s=>{if(v)s.mddRep[per]=v;else delete s.mddRep[per]},v?`Representante de ${per}: ${corto(v)}`:"Representante quitado")});
 document.addEventListener("change",e=>{if(e.target&&e.target.dataset&&e.target.dataset.cicg){ui.cicG=e.target.value;render()}});
+document.addEventListener("change",e=>{if(e.target&&e.target.dataset&&e.target.dataset.colsel){ui.colSel=e.target.value;render()}});
 document.addEventListener("change",e=>{const sel=e.target.closest&&e.target.closest("[data-mapa]");if(!sel)return;const k=sel.dataset.mapa,v=sel.value;commit(s=>{(s.mapaTurnos=s.mapaTurnos||{})[k]=v||null},v?`${k.split("|")[1]} = ${corto(v)}`:"Sin asignar")});
 document.addEventListener("input",e=>{
   if(!ui.foto||!["fPor","fArea"].includes(e.target.id)||!$("#fPor")) return;
@@ -2506,11 +2493,11 @@ document.addEventListener("click",async e=>{
       }
       commit(s=>{(s.turnoAj=s.turnoAj||[]).push({id:"t"+Date.now().toString(36),...a})},`${quien} de ${a.turno.toLowerCase()} desde el ${fCorto(a.desde)} ${hasta}`); break; }
     case "lugGuardar": {
-      const lista=($("#lugLista").value||"").split(",").map(x=>x.trim()).filter(Boolean); if(!lista.length){toast("Escribe al menos un lugar.");break}
+      const lista=((S.lugares&&S.lugares.lista&&S.lugares.lista.length)?S.lugares.lista:LUGARES_DEF).slice();
       const nombreSel=(((S.lugares&&S.lugares.lista&&S.lugares.lista.length)?S.lugares.lista:LUGARES_DEF)[+$("#lugHoy").value])||lista[0];
       const idx=Math.max(0,lista.indexOf(nombreSel));
       document.activeElement&&document.activeElement.blur();
-      const noche=[...document.querySelectorAll(".lugNoche")].filter(x=>x.checked).map(x=>x.value).filter(x=>lista.includes(x));
+      const noche=($("#lugNocheSel").value||"").split("|").filter(x=>lista.includes(x));
       commit(s=>{s.lugares={lista,ancla:ymd(domingoDe(pymd(today))),idx,noche}},`Esta semana: ${lista[idx]}`); break; }
     case "tajQuitar": { const id=t.dataset.id; confirmar("¿Quitar este cambio de turno?","Sí, quitar",()=>commit(s=>{s.turnoAj=(s.turnoAj||[]).filter(x=>x.id!==id)},"Cambio quitado")); break; }
     case "mapaNuevo": { const k=t.dataset.k; const inp=document.getElementById("mn-"+t.dataset.i); const v=(inp&&inp.value||"").trim().toUpperCase().replace(/\s+/g," ");
@@ -2566,6 +2553,14 @@ document.addEventListener("click",async e=>{
       try{localStorage.setItem(LSC,JSON.stringify({url,key}))}catch(e){} toast("Conectando…"); setTimeout(()=>location.reload(),400); break; }
     case "supQuitar": try{localStorage.removeItem(LSC)}catch(e){} location.reload(); break;
     case "pUp": case "pDown": { const i=+t.dataset.i, j=a==="pUp"?i-1:i+1; commit(s=>{const l=s.personas;[l[i],l[j]]=[l[j],l[i]];if(s.filaInicio){const fi=s.filaInicio,x=fi.indexOf(l[i]),y=fi.indexOf(l[j]);if(x>=0&&y>=0)[fi[x],fi[y]]=[fi[y],fi[x]]}}); break; }
+    case "colRen": { const viejo=$("#colSel").value, v=($("#colNom").value||"").trim().toUpperCase().replace(/\s+/g," ");
+      if(!viejo||!v){toast("Escribe el nombre.");break} if(v!==viejo&&S.personas.includes(v)){toast("Ya hay alguien con ese nombre.");break}
+      $("#colNom").blur(); ui.colSel=v; if(v!==viejo) commit(s=>renombrarEstado(s,viejo,v),`Nombre cambiado a ${titulo(v)}`); else render(); break; }
+    case "colDel": { const p=$("#colSel").value; if(!p)break; if(S.personas.length<=1){toast("Debe quedar al menos un colaborador.");break}
+      confirmar(`¿Quitar a ${esc(titulo(p))} de los colaboradores?`,"Sí, quitar",()=>{ui.colSel="";commit(s=>{s.personas=s.personas.filter(x=>x!==p);intentarCerrar(s)},`${titulo(p)} ya no está en la fila`)}); break; }
+    case "colExcel": { const k=$("#colEx").value, v=($("#colExNom").value||"").trim().toUpperCase().replace(/\s+/g," ");
+      if(!v){toast("Escribe el nombre completo.");break} $("#colExNom").blur();
+      commit(s=>{if(!s.personas.includes(v))s.personas.push(v);(s.mapaTurnos=s.mapaTurnos||{})[k]=v},`${titulo(v)} agregado`); break; }
     case "pDel": { const p=S.personas[+t.dataset.i]; if(S.personas.length<=1){toast("Debe quedar al menos un colaborador.");break}
       confirmar(`¿Quitar a ${esc(titulo(p))} de los colaboradores?`,"Sí, quitar",()=>commit(s=>{s.personas=s.personas.filter(x=>x!==p);intentarCerrar(s)},`${corto(p)} ya no está en la fila`)); break; }
     case "confOk": { const fn=ui.conf; ui.conf=null; closeModal(); if(fn) fn(); break; }
@@ -2776,6 +2771,22 @@ function limpiarPruebas1214(){
     s.comp=[]; s.pts=[]; s.fix1214=true;
   });
 }
+function limpiar1214f(){
+  if(S.fix1214f) return;
+  const antes=Date.now()<new Date(2026,11,14,6,0).getTime();
+  commit(s=>{
+    if(antes){
+      const nn=N0(s);
+      Object.keys(s.reg).forEach(k=>{ if(s.reg[k]&&s.reg[k].fecha==="2026-12-14") delete s.reg[k]; });
+      Object.keys(nn.reg).forEach(k=>{ if(nn.reg[k]&&nn.reg[k].fecha==="2026-12-14") delete nn.reg[k]; });
+      s.hist=s.hist.filter(h=>h.fecha!=="2026-12-14");
+      s.fotos=(s.fotos||[]).filter(x=>x.fecha!=="2026-12-14");
+      if(s.cover&&s.cover.fecha==="2026-12-14") s.cover=null;
+      Object.keys(s.mddReg||{}).forEach(k=>{ if(s.mddReg[k]&&(s.mddReg[k].fecha==="2026-12-13"||s.mddReg[k].fecha==="2026-12-14")) delete s.mddReg[k]; });
+    }
+    s.fix1214f=true;
+  });
+}
 function reinicioLunes(){
   if(S.fix1214c||Date.now()>new Date(2026,11,14,5,30).getTime()) return;
   commit(s=>{
@@ -2804,7 +2815,7 @@ function arranque54(){
   });
 }
 function correccion(){
-  alDia1211(); limpiarPruebas1214(); reinicioLunes(); limpiarHist(); arranque54();
+  alDia1211(); limpiarPruebas1214(); reinicioLunes(); limpiarHist(); arranque54(); limpiar1214f();
   if(!S.fix1212) commit(s=>{s.personas=s.personas.filter(p=>!/^MARIO JESUS/.test(p)); s.mddRep=s.mddRep||{}; if(!s.mddRep["26-27"]) s.mddRep["26-27"]="HENRY DANIEL CHARUC RIAN"; s.fix1212=true});
   if(S.noche&&S.noche.inicio==="2026-12-12"&&!S.hist.some(h=>h.tipo==="noche"&&h.fecha>="2026-12-12")) commit(s=>{N0(s).inicio=ARRANQUE});
   if(S.fix1027||S.vuelta!==1||!S.reg[22]?.ok||S.reg[23]?.ok||today<"2026-10-27") return;
