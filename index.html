@@ -594,7 +594,8 @@ function corto(name){
   return titulo(s.join(" "));
 }
 let today=ymd(new Date());
-function nowD(){const d=new Date();today=ymd(d);return d}
+let PRUEBA=null, S_REAL=null;
+function nowD(){ if(PRUEBA){const d=pymd(PRUEBA);d.setHours(7,0,0,0);today=PRUEBA;return d} const d=new Date();today=ymd(d);return d}
 
 /* ---------- estado ---------- */
 const BASE_VER=5;
@@ -641,7 +642,7 @@ function borrarFotos(ids){
   try{const m=JSON.parse(localStorage.getItem(LSF)||"{}");ids.forEach(id=>delete m[id]);localStorage.setItem(LSF,JSON.stringify(m))}catch(e){}
   ui.foto=null;
 }
-function cache(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function cache(){if(PRUEBA)return;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 /* ---------- Google Sheets + Drive ---------- */
 const LSQ="sso-sheet-cola", LSSU="sso-sheet-url";
 function sheetUrl(){ if(SHEET_URL) return SHEET_URL.trim(); if(typeof CONFIG_REPO!=="undefined"&&CONFIG_REPO&&/^https:\/\/script\.google\.com\/.+\/exec/.test(CONFIG_REPO.script||"")) return CONFIG_REPO.script.trim(); try{return localStorage.getItem(LSSU)||""}catch(e){return ""} }
@@ -649,7 +650,7 @@ function filaId(v,n,tipo,fecha,por){return (tipo||"charla")==="charla"?`v${v}-c$
 let cola=[]; try{cola=JSON.parse(localStorage.getItem(LSQ)||"[]")}catch(e){cola=[]}
 let sheetOk=null;
 function guardarCola(){try{localStorage.setItem(LSQ,JSON.stringify(cola))}catch(e){try{localStorage.setItem(LSQ,JSON.stringify(cola.map(x=>x.foto?{...x,foto:null,fotoPendiente:true}:x)))}catch(e2){}}}
-function aSheet(obj){ if(!sheetUrl()) return; cola.push({...obj,enviado:new Date().toISOString()}); guardarCola(); procesarCola(); }
+function aSheet(obj){ if(PRUEBA||!sheetUrl()) return; cola.push({...obj,enviado:new Date().toISOString()}); guardarCola(); procesarCola(); }
 let enviando=false;
 async function procesarCola(){
   if(enviando||!cola.length||!sheetUrl()) return; enviando=true;
@@ -700,7 +701,7 @@ function commit(mut,msg){
   if(N0(next).vuelta>prevVN){ const sal=next.fotos.filter(f=>f.tipo==="noche"); next.fotos=next.fotos.filter(f=>f.tipo!=="noche"); borrarFotos(sal.map(f=>f.id)); }
   try{sincronizar(S,next)}catch(e){}
   S=next; cache(); render(); if(msg) toast(msg);
-  if(ref){lastWrite=Date.now();S._ts=lastWrite;const snap=structuredClone(S);chain=chain.then(()=>ref.set(snap)).then(()=>{if(modo!=="compartido"){modo="compartido";render()}}).catch(e=>{sinPermiso(e)})}
+  if(ref&&!PRUEBA){lastWrite=Date.now();S._ts=lastWrite;const snap=structuredClone(S);chain=chain.then(()=>ref.set(snap)).then(()=>{if(modo!=="compartido"){modo="compartido";render()}}).catch(e=>{sinPermiso(e)})}
 }
 
 /* ---------- lógica de turnos ---------- */
@@ -1387,7 +1388,7 @@ function mejoraSrc(id){
   if(DB&&!mejCache["?"+id]){mejCache["?"+id]=1;DB.doc("mejoras/"+id).get().then(s=>{if(s.exists){mejCache[id]=s.data().img;renderPronto()}}).catch(()=>{})}
   return "";
 }
-function mejGuardar(id,img){
+function mejGuardar(id,img){ if(PRUEBA){mejCache[id]=img;return}
   mejCache[id]=img; const m=mejLeer(); m[id]=img;
   try{localStorage.setItem(LSM,JSON.stringify(m))}catch(e){const ks=Object.keys(m);if(ks.length>1){delete m[ks[0]];try{localStorage.setItem(LSM,JSON.stringify(m))}catch(e2){}}}
   if(DB) DB.doc("mejoras/"+id).set({img}).catch(()=>{});
@@ -1613,7 +1614,7 @@ function vPrevia(){
   if(hayTurnos()){ const pn=pendientesN()[0]; const quienN=pn?filaNoche().find(x=>x!==pr.por&&disponible(x,fe,"Noche")):null;
     if(pn) nocheTxt=`<section class="card"><h3>🌙 Grupo de noche · ${fDia(fe)}</h3><p>Charla <b>${pad(pn.n)} · ${esc(temaDe(pn.n))}</b>${quienN?`, la da <b>${esc(corto(quienN))}</b>`:""}${lugarNoche?` en <b>${esc(lugarNoche(fe))}</b>`:""}.</p></section>`; }
   const acc=`<p class="wide note" style="margin:0">📷 El ${fDia(fe)} aquí aparece el botón para agregar la foto. Mientras tanto ya pueden ver la hoja, el resumen y las preguntas.</p><button class="btn navy" data-act="timer" data-s="300" data-l="Charla ${pad(n)}">Cronómetro 5 min</button>`;
-  return `<div class="banner"><p style="margin:0"><b>Hoy no hay charla.</b> Así queda lista la del ${fDia(fe)}:</p></div>`
+  return `<div class="banner"><p style="margin:0"><b>Hoy no hay charla.</b> Así queda lista la del ${fDia(fe)}:</p><button class="btn hot" style="width:100%;margin-top:10px" data-act="pruebaOn" data-f="${fe}">🧪 Probar todo como si fuera el ${fDia(fe)}</button><p class="note" style="margin:6px 0 0">Puedes agregar foto, enviar por WhatsApp, marcar «No llegó», compromisos y preguntas. Al salir de la prueba no queda nada guardado.</p></div>`
     +tagCard(n,pr.por,`Le toca el ${fDia(fe)}`,acc,lugarDe(fe)).replace("Charla de hoy","Próxima charla · "+fDia(fe))
     +nocheTxt+docCharla(n,"c"+n)+grupo(n,"pv"+n);
 }
@@ -1686,9 +1687,10 @@ function vInstalar(){
    <p class="note" style="margin-top:10px"><b>Android (Chrome):</b> menú ⋮ → <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.<br><b>iPhone (Safari):</b> botón Compartir ⬆️ → <b>Agregar a inicio</b>.</p></section>`;
 }
 function avisoLeyendo(){ return ui.revisando&&DRV.estado?`<div class="banner"><p style="margin:0">⏳ ${esc(DRV.estado)}</p><p class="note" style="margin:4px 0 0">Solo la primera vez tarda un poco; después abre al instante.</p></div>`:"" }
+function avisoPrueba(){ return PRUEBA?`<div class="banner orange"><h3 style="margin:0">🧪 Modo prueba: ${fDia(PRUEBA)}</h3><p style="margin:4px 0 8px">Úsalo como si ya fuera ese día. <b>Nada se guarda</b> ni se envía a Google.</p><button class="btn navy" style="width:100%" data-act="pruebaOff">Salir de la prueba</button></div>`:"" }
 function vCharlas(){
   const seg=`<div class="seg segwide" role="group" aria-label="Qué ver">${[["hoy","Charla de hoy"],["todo","Programa completo"]].map(([k,l])=>`<button aria-pressed="${ui.cvista===k}" data-act="cvista" data-v="${k}">${l}</button>`).join("")}</div>`;
-  return `<div class="stack">${avisoLectura()}${avisoLeyendo()}${seg}${ui.cvista==="hoy"?avisoInstalar()+avisoPuesta()+vHoy():vPrograma()}</div>`;
+  return `<div class="stack">${avisoPrueba()}${avisoLectura()}${avisoLeyendo()}${seg}${ui.cvista==="hoy"?avisoInstalar()+avisoPuesta()+vHoy():vPrograma()}</div>`;
 }
 function vPrograma(){
   const pend=pendientes(), first=pend[0]?.n; const pr=proyeccion();
@@ -2239,6 +2241,7 @@ function autoGuardar(){
       f.estado="local";
     };
     try{ const img=await aDataURL(f.blob); aSheet({...filaCharla({vuelta:f.vuelta,n:f.n,tipo:f.tipo||"charla",fecha:f.fecha,por:f.por},f.area),accion:"foto",foto:img,archivo:`charla-${pad(f.n)}-${f.fecha}.jpg`}); }catch(e){}
+    if(PRUEBA){ fotoCache[f.id]={n:f.n,vuelta:f.vuelta,fecha:f.fecha,por:f.por,area:f.area,img:await aDataURL(f.blob),blob:f.blob,url:f.url}; if(!S.fotos.some(x=>x.id===f.id))S.fotos.push({id:f.id,n:f.n,vuelta:f.vuelta,fecha:f.fecha,por:f.por,tipo:f.tipo||"charla"}); f.estado="local"; pinta(); return }
     if(!DB||modo==="lectura"){await local();pinta();return}
     f.estado="guardando"; pinta();
     try{
@@ -2348,6 +2351,8 @@ document.addEventListener("click",async e=>{
       if(!$("#modal").hidden&&ui.verN){const sh=$("#sheet"),sc=sh.scrollTop,n2=ui.verN;verCharla(n2);sh.scrollTop=sc} else render(); break; }
     case "big": openModal(`<p class="bigq">${esc(t.dataset.q)}</p><button class="btn hot" data-act="close">Cerrar</button>`,"big"); break;
     case "close": closeModal(); break;
+    case "pruebaOn": S_REAL=structuredClone(S); PRUEBA=t.dataset.f; S=structuredClone(S_REAL); ui.cvista="hoy"; render(); window.scrollTo(0,0); toast("Modo prueba: nada se guarda"); break;
+    case "pruebaOff": { const r=S_REAL; PRUEBA=null; S=normalize(r); S_REAL=null; ui.foto=null; ui.azar=null; closeModal(); render(); window.scrollTo(0,0); toast("Saliste de la prueba. Todo quedó como estaba."); break; }
     case "compIdea": { const ta=$("#compQue"); if(ta){const r=ta.value.trim();ta.value=r&&!/^(Revisar|Usar siempre|Reportar|Ordenar y limpiar|Señalizar|Corregir)\s*$/.test(r)?r:t.dataset.txt;ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)} break; }
     case "compEditar": ui.compEdit=t.dataset.k; render(); break;
     case "compGuardar": {
@@ -2724,6 +2729,7 @@ function escuchar(){
     if(snap.metadata.hasPendingWrites) return;
     const d=snap.data();
     if(d&&d._ts&&d._ts<lastWrite) return;
+    if(PRUEBA){ S_REAL=normalize(structuredClone(d)); return }
     S=normalize(structuredClone(d)); cache(); modo="compartido"; correccion(); render();
   },()=>{if(modo!=="compartido"){modo="local";render()}});
 }
