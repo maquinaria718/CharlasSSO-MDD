@@ -2075,8 +2075,15 @@ function vCiclo(){
    </div>
    <button class="btn navy" style="width:100%" data-act="cicloAplicar">Corregir y recalcular</button></section>`;
 }
+function vPruebaAj(){
+  const p=pendientes()[0], pr=p?proyeccion()[p.n]:null, sug=PRUEBA||(pr&&pr.fecha)||ymd(addD(pymd(today),1));
+  return `<section class="card"><h3>🧪 Modo prueba</h3>
+   <p class="note">Usa la página como si fuera otro día para practicar: foto, WhatsApp, «No llegó», grupo de noche, MDD, compromisos y preguntas. <b>Nada se guarda</b> ni se envía a Google.</p>
+   ${PRUEBA?`<p>Ahora estás probando el <b>${fDia(PRUEBA)}</b>.</p><button class="btn navy" style="width:100%" data-act="pruebaOff">Salir de la prueba</button>`
+   :`<div class="form"><label>Probar como si fuera el<input type="date" id="pruebaF" value="${sug}"></label></div><button class="btn hot" style="width:100%" data-act="pruebaOn">Empezar la prueba</button>`}</section>`;
+}
 function vAjustes(){
-  return `<div class="stack"><h2>Ajustes</h2>
+  return `<div class="stack">${avisoPrueba()}<h2>Ajustes</h2>${vPruebaAj()}
    ${vInstalar()}
    ${vSheets()}
    ${vDrive()}
@@ -2355,8 +2362,8 @@ document.addEventListener("click",async e=>{
       if(!$("#modal").hidden&&ui.verN){const sh=$("#sheet"),sc=sh.scrollTop,n2=ui.verN;verCharla(n2);sh.scrollTop=sc} else render(); break; }
     case "big": openModal(`<p class="bigq">${esc(t.dataset.q)}</p><button class="btn hot" data-act="close">Cerrar</button>`,"big"); break;
     case "close": closeModal(); break;
-    case "pruebaOn": S_REAL=structuredClone(S); PRUEBA=t.dataset.f; S=structuredClone(S_REAL); ui.cvista="hoy"; render(); window.scrollTo(0,0); toast("Modo prueba: nada se guarda"); break;
-    case "pruebaOff": { const r=S_REAL; PRUEBA=null; S=normalize(r); S_REAL=null; ui.foto=null; ui.azar=null; closeModal(); render(); window.scrollTo(0,0); toast("Saliste de la prueba. Todo quedó como estaba."); break; }
+    case "pruebaOn": { const fe=t.dataset.f||($("#pruebaF")&&$("#pruebaF").value); if(!fe){toast("Elige la fecha.");break} if(!PRUEBA) S_REAL=structuredClone(S); PRUEBA=fe; tab="charlas"; S=structuredClone(S_REAL); ui.cvista="hoy"; render(); window.scrollTo(0,0); toast("Modo prueba: nada se guarda"); break; }
+    case "pruebaOff": { const r=S_REAL; PRUEBA=null; try{history.replaceState(null,"",location.pathname)}catch(e){} S=normalize(r); S_REAL=null; ui.foto=null; ui.azar=null; closeModal(); render(); window.scrollTo(0,0); toast("Saliste de la prueba. Todo quedó como estaba."); break; }
     case "compIdea": { const ta=$("#compQue"); if(ta){const r=ta.value.trim();ta.value=r&&!/^(Revisar|Usar siempre|Reportar|Ordenar y limpiar|Señalizar|Corregir)\s*$/.test(r)?r:t.dataset.txt;ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)} break; }
     case "compEditar": ui.compEdit=t.dataset.k; render(); break;
     case "compGuardar": {
@@ -2690,6 +2697,7 @@ async function conectarSupabase(cfg){
 }
 
 /* ---------- arranque ---------- */
+try{ const qp=new URLSearchParams(location.search).get("prueba"); if(qp&&/^\d{4}-\d{2}-\d{2}$/.test(qp)){ S_REAL=structuredClone(S); PRUEBA=qp; } }catch(e){}
 try{document.getElementById("logoPt").src=LOGO_PT}catch(e){}
 const CHEVRON_SVG="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60'%3E%3Cpath fill='%23FE6F17' d='M0 0h22l26 30-26 30H0l26-30z M40 0h22l26 30-26 30H40l26-30z'/%3E%3C/svg%3E";
 const DECOS=[ESTRELLA,MONTANA,CHEVRON_SVG,MONTANA,ESTRELLA];
