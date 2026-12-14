@@ -598,8 +598,12 @@ function corto(name){
   return titulo(s.join(" "));
 }
 let today=ymd(new Date());
-let PRUEBA=null, S_REAL=null;
-function nowD(){ if(PRUEBA){const d=pymd(PRUEBA);d.setHours(7,0,0,0);today=PRUEBA;return d} const d=new Date();today=ymd(d);return d}
+let PRUEBA=null, S_REAL=null, ADELANTO=false;
+function temaSem(fecha){ try{ const a=pymd("2026-12-14"); const d=pymd(fecha||today); const l=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)); const w=Math.round((l-a)/(7*86400000)); return ((w%5)+5)%5 }catch(e){return 0} }
+function nowD(){ if(PRUEBA){const d=pymd(PRUEBA);d.setHours(7,0,0,0);today=PRUEBA;return d}
+  let d=new Date(); ADELANTO=false;
+  try{ let k=0; while(!esDiaCharla(d)&&k<7){ d=addD(d,1); d.setHours(7,0,0,0); k++; } ADELANTO=k>0; }catch(e){}
+  today=ymd(d); return d }
 
 /* ---------- estado ---------- */
 const BASE_VER=5;
@@ -1404,7 +1408,7 @@ function componerMejora(im,c){
   const band=110+ls.length*54+60, pie=70; cv.width=W; cv.height=ph+band+pie;
   const css=getComputedStyle(document.documentElement), nv=css.getPropertyValue("--navy").trim()||"#162A36", or=css.getPropertyValue("--orange").trim()||"#FE6F17";
   const sh=ph*im.width/W; ctx.drawImage(im,0,(im.height-sh)/2,im.width,sh,0,0,W,ph);
-  const tv=(Math.max(1,S.vuelta)-1)%5; const foto=_imgC[FONDOS[tv]]&&_imgC[FONDOS[tv]]._v; 
+
   fondoBanda(ctx,window._fotoMej||null,0,ph,W,band+pie,nv);
   ctx.fillStyle=or; ctx.fillRect(0,ph,W,12);
   const est=window._estMej; if(est){ctx.save();ctx.shadowColor=or;ctx.shadowBlur=24;ctx.drawImage(est,W-140,ph-56,110,110);ctx.restore();}
@@ -1423,7 +1427,7 @@ function compartirImg(txt,blob,name){
   if(puede) return navigator.share({files:[file],text:txt}).then(()=>"ok",e=>e&&e.name==="AbortError"?"cancel":abrirWA(txt,blob,name));
   return Promise.resolve(abrirWA(txt,blob,name));
 }
-function compBloque(x){
+function compBloque(x){ return "";
   const g=x.tipo==="noche"?"noche":"dia", fe=x.fecha||today, c=compDe(fe,g);
   if(c&&ui.compEdit!==fe+g) return `<div class="comp"><div class="tag-lbl">🤝 Compromiso del grupo</div><p style="margin:6px 0"><b>${esc(c.que)}</b></p><p class="note">Responsable: ${esc(quienTxt(c.quien))} · Se revisa el ${fDia(c.para)}. Va en el mensaje de WhatsApp.</p><button class="link mini" data-act="compEditar" data-k="${fe+g}">Cambiar</button></div>`;
   return `<div class="comp"><div class="tag-lbl">🤝 ¿A qué se compromete el grupo?</div>
@@ -1434,7 +1438,7 @@ function compBloque(x){
    <label>Se revisa el<input type="date" id="compPara" value="${c?.para||ymd(addD(pymd(fe),7))}"></label></div>
    <button class="btn navy" style="width:100%" data-act="compGuardar" data-g="${g}" data-n="${x.n}" data-f="${fe}" data-v="${x.vuelta||S.vuelta}">Guardar compromiso</button></div>`;
 }
-function vSeguimiento(g){
+function vSeguimiento(g){ return "";
   const v=compVencidos(g), hoyC=compList().filter(c=>c.cierre===today&&c.estado==="cumplido"&&(!g||c.grupo===g));
   if(!v.length&&!hoyC.length) return "";
   return `<section class="card"><h3>🔎 Revisar compromisos</h3>${v.length?`<p class="note">Antes de la charla: ¿se cumplió lo que acordaron?</p>`:""}
@@ -1463,7 +1467,7 @@ function azarBloque(key){
   if(!a) return `<div class="azar"><button class="btn navy" style="width:100%" data-act="azar" data-k="${key}">🎲 ¿Quién responde? Elegir al azar</button></div>`;
   const ok=(S.pts||[]).some(p=>p.ref===`az:${key}:${a.p}`);
   return `<div class="azar"><div class="azar-res"><span class="tag-lbl">Responde</span><b id="azarNom">${esc(corto(a.p))}</b></div>
-   <div class="row"><button class="btn sm ${ok?"":"hot"}" data-act="azarPunto" data-k="${key}" data-p="${esc(a.p)}" ${ok?"disabled":""}>${ok?"✓ Punto sumado":"✔ Respondió bien (+1)"}</button><button class="btn sm" data-act="azar" data-k="${key}">🎲 Otro</button></div></div>`;
+   <div class="row"><button class="btn sm" data-act="azar" data-k="${key}">🎲 Otro</button></div></div>`;
 }
 function retoPregs(sem){
   let ns=[...new Set(S.hist.filter(h=>h.fecha&&semanaDe(h.fecha)===sem&&["charla","noche","reposicion","nocheRepo"].includes(h.tipo)).map(h=>h.n))];
@@ -1480,16 +1484,16 @@ function vReto(){
   if(qs.length<2){const ant=ymd(addD(pymd(sem),-7)); const q2=retoPregs(ant); if(q2.length>qs.length){qs=q2;semQ=ant}}
   const tablaSem=tablaPts(ptsDe(p=>p.sem===sem),"Todavía nadie suma puntos esta semana.");
   const abierto=ui.retoOpen;
-  let h=`<section class="card reto"><div class="row" style="justify-content:space-between"><h3>🏆 Reto de la semana</h3>${qs.length?`<button class="btn sm ${abierto?"":"hot"}" data-act="retoTog">${abierto?"Cerrar":"Abrir reto"}</button>`:""}</div>
-   <p class="note">${qs.length?`${qs.length} preguntas de las charlas ${semQ===sem?"de esta semana":"de la semana pasada"}. Hazlo el sábado o cuando haya 5 minutos: marca quién acertó y suma puntos.`:"Cuando se den charlas esta semana aparecerán aquí las preguntas."} También suman los que responden bien en «¿Quién responde?».</p>`;
+  let h=`<section class="card reto"><div class="row" style="justify-content:space-between"><h3>❓ Preguntas de la semana</h3>${qs.length?`<button class="btn sm ${abierto?"":"hot"}" data-act="retoTog">${abierto?"Cerrar":"Abrir reto"}</button>`:""}</div>
+   <p class="note">${qs.length?`${qs.length} preguntas de las charlas ${semQ===sem?"de esta semana":"de la semana pasada"}. Ábrelas una por una y toca «Ver respuesta».`:"Cuando se den charlas esta semana aparecerán aquí las preguntas."}</p>`;
   if(abierto) h+=qs.map((x,i)=>{const id=`reto-${semQ}-${i}`, ref=p=>`rt:${semQ}:${i}:${p}`;
     return `<div class="rq"><p class="note">Charla ${pad(x.n)} · ${esc(temaDe(x.n))}</p><p><b>${i+1}. ${esc(x.q)}</b></p>
-     ${ui.rev[id]?`<p class="resp">Respuesta: ${esc(x.a)}</p><p class="note">¿Quién acertó? Toca su nombre.</p><div class="chips">${presentesHoy().map(p=>`<button class="chip" aria-pressed="${(S.pts||[]).some(z=>z.ref===ref(p))}" data-act="retoPunto" data-ref="${esc(ref(p))}" data-p="${esc(p)}">${esc(corto(p))}</button>`).join("")}</div>`
+     ${ui.rev[id]?`<p class="resp">Respuesta: ${esc(x.a)}</p>`
        :`<div class="row"><button class="link mini" data-act="big" data-q="${esc(x.q)}">Mostrar en grande</button><button class="link mini" data-act="rev" data-id="${id}">Ver respuesta</button></div>`}</div>`}).join("");
-  h+=`<h4 style="margin:12px 0 0">Tabla de la semana</h4>${tablaSem}</section>`;
+  h+=`</section>`;
   return h;
 }
-function resumenComp(){
+function resumenComp(){ return "";
   const L=compList(); if(!L.length&&!(S.pts||[]).length) return "";
   const ok=L.filter(c=>c.estado==="cumplido").length, venc=L.filter(c=>c.estado==="pendiente"&&c.para<today).length, pct=L.length?Math.round(ok/L.length*100):0;
   return `<section class="card"><h3>🤝 Compromisos</h3>${L.length?`<p>${ok} de ${L.length} cumplidos (${pct}%)${venc?` · <b>${venc} atrasados</b>`:""}</p><div class="pctbar"><i style="width:${pct}%"></i></div>
@@ -1691,10 +1695,11 @@ function vInstalar(){
    <p class="note" style="margin-top:10px"><b>Android (Chrome):</b> menú ⋮ → <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.<br><b>iPhone (Safari):</b> botón Compartir ⬆️ → <b>Agregar a inicio</b>.</p></section>`;
 }
 function avisoLeyendo(){ return ui.revisando&&DRV.estado?`<div class="banner"><p style="margin:0">⏳ ${esc(DRV.estado)}</p><p class="note" style="margin:4px 0 0">Solo la primera vez tarda un poco; después abre al instante.</p></div>`:"" }
+function avisoAdelanto(){ if(!ADELANTO||PRUEBA) return ""; const hoyR=new Date(); return `<div class="banner"><p style="margin:0">Hoy es ${DIAS[hoyR.getDay()].toLowerCase()} y no hay charla: la página ya está lista para el <b>${fDia(today)}</b>. Lo que registres queda con esa fecha.</p></div>` }
 function avisoPrueba(){ return PRUEBA?`<div class="banner orange"><h3 style="margin:0">🧪 Modo prueba: ${fDia(PRUEBA)}</h3><p style="margin:4px 0 8px">Úsalo como si ya fuera ese día. <b>Nada se guarda</b> ni se envía a Google.</p><button class="btn navy" style="width:100%" data-act="pruebaOff">Salir de la prueba</button></div>`:"" }
 function vCharlas(){
   const seg=`<div class="seg segwide" role="group" aria-label="Qué ver">${[["hoy","Charla de hoy"],["todo","Programa completo"]].map(([k,l])=>`<button aria-pressed="${ui.cvista===k}" data-act="cvista" data-v="${k}">${l}</button>`).join("")}</div>`;
-  return `<div class="stack">${avisoPrueba()}${avisoLectura()}${avisoLeyendo()}${seg}${ui.cvista==="hoy"?avisoInstalar()+avisoPuesta()+vHoy():vPrograma()}</div>`;
+  return `<div class="stack">${avisoPrueba()}${avisoAdelanto()}${avisoLectura()}${avisoLeyendo()}${seg}${ui.cvista==="hoy"?avisoInstalar()+avisoPuesta()+vHoy():vPrograma()}</div>`;
 }
 function vPrograma(){
   const pend=pendientes(), first=pend[0]?.n; const pr=proyeccion();
@@ -2103,7 +2108,7 @@ function render(){
   const a=document.activeElement;
   if(a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&(a.type==="text"||a.type==="number")))){pendingRender=true;return}
   MDDL=calMDD(listaMDD());
-  { const tv=String((Math.max(1,S.vuelta)-1)%5); if(document.documentElement.dataset.v!==tv){ document.documentElement.dataset.v=tv; document.documentElement.style.setProperty("--foto",`url("${FONDOS[+tv]||FONDOS[0]}")`); try{document.documentElement.style.setProperty("--deco",`url("${DECOS[+tv]}")`)}catch(e){} const mt=document.querySelector('meta[name="theme-color"]'); if(mt) setTimeout(()=>{mt.content=getComputedStyle(document.documentElement).getPropertyValue("--navy").trim()||"#1E3260"},0); } }
+  { nowD(); const tv=String(temaSem(today)); if(document.documentElement.dataset.v!==tv){ document.documentElement.dataset.v=tv; document.documentElement.style.setProperty("--foto",`url("${FONDOS[+tv]||FONDOS[0]}")`); try{document.documentElement.style.setProperty("--deco",`url("${DECOS[+tv]}")`)}catch(e){} const mt=document.querySelector('meta[name="theme-color"]'); if(mt) setTimeout(()=>{mt.content=getComputedStyle(document.documentElement).getPropertyValue("--navy").trim()||"#1E3260"},0); } }
   const d=nowD(); const hn=hechasN();
   $("#fecha").textContent=fLargo(d);
   $("#vueltaTxt").textContent=`Vuelta ${S.vuelta}`;
@@ -2148,10 +2153,10 @@ function fondoBanda(ctx,foto,x,y,w,h,nv){
 function chevrones(ctx,x,y,s,col){ctx.fillStyle=col;for(let k=0;k<2;k++){const ox=x+k*s*0.62;ctx.beginPath();ctx.moveTo(ox,y);ctx.lineTo(ox+s*0.42,y);ctx.lineTo(ox+s*0.86,y+s/2);ctx.lineTo(ox+s*0.42,y+s);ctx.lineTo(ox,y+s);ctx.lineTo(ox+s*0.44,y+s/2);ctx.closePath();ctx.fill()}}
 async function componer(f){
   try{await Promise.all([document.fonts.load('800 80px "Barlow Condensed"'),document.fonts.load('700 40px "Barlow Condensed"'),document.fonts.load('600 30px Barlow'),document.fonts.load('400 30px Barlow')])}catch(e){}
-  const tv=(Math.max(1,f.vuelta||S.vuelta)-1)%5;
+  const tv=temaSem(f.fecha||today);
   const [foto,logo]=await Promise.all([cargarImg(FONDOS[tv]||FONDOS[0]),cargarImg(LOGO_PT)]);
   const W=1080, M=56, img=f.img;
-  const ratio=img.naturalHeight/img.naturalWidth, ph=Math.round(W*Math.min(ratio,1.25));
+  const ratio=img.naturalHeight/img.naturalWidth; let ph=0;
   const cv=document.createElement("canvas"); const ctx=cv.getContext("2d");
   ctx.font='800 58px "Barlow Condensed", "Arial Narrow", sans-serif';
   const temaL=envolver(ctx,temaDe(f.n).toUpperCase(),W-M*2-210);
@@ -2159,6 +2164,7 @@ async function componer(f){
   if(f.asist) filas.push(["Asistentes",String(f.asist)]);
   const cabH=104, pieH=78;
   const bandH=cabH+Math.max(180,temaL.length*62+40)+30+filas.length*64+pieH;
+  ph=Math.max(520,Math.min(Math.round(W*ratio),1350-bandH));
   cv.width=W; cv.height=ph+bandH;
   const sw=img.naturalWidth, sh=Math.min(img.naturalHeight,Math.round(sw*ph/W)), sy=Math.round((img.naturalHeight-sh)/2);
   ctx.drawImage(img,0,sy,sw,sh,0,0,W,ph);
@@ -2384,7 +2390,7 @@ document.addEventListener("click",async e=>{
     case "compFoto": { const id=t.dataset.id; const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
       inp.onchange=async()=>{ const file=inp.files[0]; if(!file) return;
         try{ const im=await leerImagen(file); const c=compList().find(x=>x.id===id); if(!c) return;
-          window._logoMej=await cargarImg(LOGO_PT); window._estMej=await cargarImg(ESTRELLA); window._fotoMej=await cargarImg(FONDOS[(Math.max(1,S.vuelta)-1)%5]||FONDOS[0]);
+          window._logoMej=await cargarImg(LOGO_PT); window._estMej=await cargarImg(ESTRELLA); window._fotoMej=await cargarImg(FONDOS[temaSem(today)]||FONDOS[0]);
           const img=componerMejora(im,{...c,cierre:c.cierre||today}); mejGuardar(id,img);
           commit(s=>{const x=(s.comp||[]).find(y=>y.id===id); if(x) x.foto=true},"Foto de la mejora guardada.");
           aSheet({...compFila({...c,foto:true}),foto:img,archivo:`mejora-${pad(c.n)}-${today}.jpg`});
@@ -2702,7 +2708,7 @@ try{document.getElementById("logoPt").src=LOGO_PT}catch(e){}
 const CHEVRON_SVG="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60'%3E%3Cpath fill='%23FE6F17' d='M0 0h22l26 30-26 30H0l26-30z M40 0h22l26 30-26 30H40l26-30z'/%3E%3C/svg%3E";
 const DECOS=[ESTRELLA,MONTANA,CHEVRON_SVG,MONTANA,ESTRELLA];
 try{document.documentElement.style.setProperty("--estrella",`url("${ESTRELLA}")`);document.documentElement.style.setProperty("--montanas",`url("${MONTANAS_PT}")`)}catch(e){}
-try{document.documentElement.style.setProperty("--deco",`url("${DECOS[(Math.max(1,S.vuelta)-1)%5]}")`)}catch(e){}
+try{document.documentElement.style.setProperty("--deco",`url("${DECOS[temaSem(today)]}")`)}catch(e){}
 correccion();
 render();
 reconstruirDRV().then(()=>{render(); setTimeout(()=>revisarCarpeta(),1500);}).catch(()=>{});
