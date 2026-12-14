@@ -2192,7 +2192,7 @@ function fotoEntera(ctx,img,x,y,w,h){
   const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height;
   const sc=Math.min(w/iw,h/ih), dw=iw*sc, dh=ih*sc;
   if(dw<w-2||dh<h-2){ ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip(); try{ctx.filter="blur(28px) brightness(.55)"}catch(e){} const sc2=Math.max(w/iw,h/ih); ctx.drawImage(img,x+(w-iw*sc2)/2,y+(h-ih*sc2)/2,iw*sc2,ih*sc2); ctx.filter="none"; ctx.restore(); }
-  ctx.save(); try{ctx.filter="contrast(1.16) saturate(1.32) brightness(1.07)"}catch(e){} ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh); ctx.restore();
+  ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
 }
 function altoFoto(img,w,min,max){ const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height; return Math.max(min,Math.min(max,Math.round(w*ih/iw))); }
 function bloqueInfo(ctx,f,x,y,w,c){ // c: {txt,sub,num,box}
