@@ -2168,7 +2168,8 @@ function cubrir(ctx,im,x,y,w,h){ if(!im) return; const s=Math.max(w/im.naturalWi
 function rrect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 const FC=(w,sz)=>`${w} ${sz}px "Barlow Condensed", "Arial Narrow", sans-serif`, FB=(w,sz)=>`${w} ${sz}px Barlow, Arial, sans-serif`;
 function lineasTema(ctx,f,font,maxW,max){ ctx.font=font; let L=envolver(ctx,temaDe(f.n).toUpperCase(),maxW); if(L.length>max){L=L.slice(0,max);L[max-1]=L[max-1].replace(/\s*\S*$/,"")+"…"} return L; }
-function datosCharla(f){ const d=[["Colaborador",corto(f.por)],["Área",f.area||""],["Fecha",cap(fCompleto(f.fecha))]]; if(f.asist) d.push(["Asistentes",String(f.asist)]); return d; }
+const AREA_FIJA="Maquinado y Maquinaria industrial";
+function datosCharla(f){ const d=[["Colaborador",corto(f.por)],["Área",AREA_FIJA],["Fecha",cap(fCompleto(f.fecha))]]; if(f.asist) d.push(["Asistentes",String(f.asist)]); return d; }
 function fotoEntera(ctx,img,x,y,w,h){
   const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height;
   const sc=Math.min(w/iw,h/ih), dw=iw*sc, dh=ih*sc;
@@ -2242,7 +2243,6 @@ async function componerOtro(f,tv){
     if(est){ctx.fillStyle=NV0;ctx.beginPath();ctx.arc(SB/2,H-PIE-95,48,0,Math.PI*2);ctx.fill();ctx.drawImage(est,SB/2-38,H-PIE-133,76,76)}
     const X=SB+34, AW=W-X-M+20;
     ctx.fillStyle=NV0; ctx.fillRect(SB,0,W-SB,110);
-    if(f.lugar){ chevrones(ctx,X,40,30,OR0); ctx.fillStyle="#fff"; ctx.font=FC(800,40); ctx.fillText(("Lugar: "+f.lugar).toUpperCase(),X+56,68,AW-260); }
     if(logo){const lh=50,lw=logo.width*lh/logo.height; ctx.drawImage(logo,W-M-lw,30,lw,lh)}
     const pw=W-SB, ph=altoFoto(img,pw,600,800); fotoEntera(ctx,img,SB,110,pw,ph);
     ctx.fillStyle=OR0; ctx.fillRect(SB,110+ph,pw,8);
@@ -2323,7 +2323,7 @@ async function blobPequeno(cv){
 const aDataURL=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
 function corta(p){ p=String(p); if(p.length<=110) return p; const c=p.slice(0,110); const k=Math.max(c.lastIndexOf(". "),c.lastIndexOf("; "),c.lastIndexOf(", ")); return (k>60?c.slice(0,k):c.slice(0,c.lastIndexOf(" ")))+"…" }
 function textoWA(f){
-  return `✅ *Charla SSO de 5 minutos*${f.tipo==="noche"?" · 🌙 Turno de noche":""}\n*Tema:* ${pad(f.n)} · ${temaDe(f.n)}\n*Colaborador:* ${corto(f.por)}\n*Área:* ${f.area}\n*Fecha:* ${cap(fCompleto(f.fecha))}${f.asist?`\n*Asistentes:* ${f.asist}`:""}\n\n*Resumen:*\n${resumen(f.n,f.vuelta||S.vuelta).map(p=>"• "+corta(p)).join("\n")}${(()=>{const c=compDe(f.fecha,f.tipo==="noche"?"noche":"dia");return c?`\n\n🤝 *Compromiso:* ${c.que}\n*Responsable:* ${quienTxt(c.quien)} · se revisa el ${fCorto(c.para)}`:""})()}`;
+  return `✅ *Charla SSO de 5 minutos*${f.tipo==="noche"?" · 🌙 Turno de noche":""}\n*Tema:* ${pad(f.n)} · ${temaDe(f.n)}\n*Colaborador:* ${corto(f.por)}\n*Área:* ${AREA_FIJA}\n*Fecha:* ${cap(fCompleto(f.fecha))}${f.asist?`\n*Asistentes:* ${f.asist}`:""}\n\n*Resumen:*\n${resumen(f.n,f.vuelta||S.vuelta).map(p=>"• "+corta(p)).join("\n")}${(()=>{const c=compDe(f.fecha,f.tipo==="noche"?"noche":"dia");return c?`\n\n🤝 *Compromiso:* ${c.que}\n*Responsable:* ${quienTxt(c.quien)} · se revisa el ${fCorto(c.para)}`:""})()}`;
 }
 function pedirFoto(n,por,card,tipo,reemplazaId){
   const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
@@ -2864,6 +2864,16 @@ function limpiarPruebas1214(){
     s.comp=[]; s.pts=[]; s.fix1214=true;
   });
 }
+function agregarAndy(){
+  if(S.fix1214h) return;
+  commit(s=>{
+    s.mapaTurnos=s.mapaTurnos||{};
+    let p=s.personas.find(x=>/^ANDY\b/i.test(x));
+    if(!p){ p="ANDY"; s.personas.push(p); }
+    s.mapaTurnos["Maquinado|Andy"]=p;
+    s.fix1214h=true;
+  });
+}
 function sinAjusteSergio(){
   if(S.fix1214g) return;
   commit(s=>{ s.turnoAj=(s.turnoAj||[]).filter(x=>x.id!=="aj1214"&&!(x.nombre==="SERGIO ALEJANDRO RODAS"&&x.desde==="2026-12-14")); if(s.cover&&s.cover.fecha==="2026-12-14") s.cover=null; s.fix1214g=true; });
@@ -2912,7 +2922,7 @@ function arranque54(){
   });
 }
 function correccion(){
-  alDia1211(); limpiarPruebas1214(); reinicioLunes(); limpiarHist(); arranque54(); limpiar1214f(); sinAjusteSergio();
+  alDia1211(); limpiarPruebas1214(); reinicioLunes(); limpiarHist(); arranque54(); limpiar1214f(); sinAjusteSergio(); agregarAndy();
   if(!S.fix1212) commit(s=>{s.personas=s.personas.filter(p=>!/^MARIO JESUS/.test(p)); s.mddRep=s.mddRep||{}; if(!s.mddRep["26-27"]) s.mddRep["26-27"]="HENRY DANIEL CHARUC RIAN"; s.fix1212=true});
   if(S.noche&&S.noche.inicio==="2026-12-12"&&!S.hist.some(h=>h.tipo==="noche"&&h.fecha>="2026-12-12")) commit(s=>{N0(s).inicio=ARRANQUE});
   if(S.fix1027||S.vuelta!==1||!S.reg[22]?.ok||S.reg[23]?.ok||today<"2026-10-27") return;
