@@ -899,7 +899,9 @@ function listaMDD(){
     cal.forEach(r=>{
       let b=temas.find(x=>cerca(x.ini,r.ini)); if(!b) b=temas.find(x=>x.periodo===r.periodo||/26-27/.test(x.periodo||""));
       if(b) temas=temas.filter(x=>x!==b);
-      out.push(b?{...b,ini:r.ini,dias:r.dias,reunion:r.n,periodo:b.periodo||r.periodo}:{ini:r.ini,dias:r.dias,reunion:r.n,sso:`Reunión ${r.n}: tema pendiente`,lid:"Sube el temario de MDD a GitHub y aquí aparece el tema.",periodo:r.periodo,pags:[],q:GEN_Q,a:["Respuesta abierta: escuchen a todos y anoten lo que se pueda aplicar.","Respuesta abierta: elijan un compromiso concreto y revísenlo la próxima semana."],d:GEN_D,pendiente:true});
+      if(b&&!b.lid&&/ y [a-záéíóú¿]/.test(b.sso||"")){const k=b.sso.lastIndexOf(" y ");b={...b,sso:b.sso.slice(0,k),lid:b.sso.slice(k+3).replace(/^./,c=>c.toUpperCase())}}
+      const hayTemario=L.some(x=>/26-27/.test(x.periodo||"")&&x.pags&&x.pags.length);
+      out.push(b?{...b,ini:r.ini,dias:r.dias,reunion:r.n,periodo:r.periodo||b.periodo}:{ini:r.ini,dias:r.dias,reunion:r.n,sso:`Reunión ${r.n}: ${hayTemario?"sin tema en el temario":"tema pendiente"}`,lid:hayTemario?"El temario de la temporada no trae tema para esta reunión.":"Sube el temario de MDD a GitHub y aquí aparece el tema.",periodo:r.periodo,pags:[],q:GEN_Q,a:["Respuesta abierta: escuchen a todos y anoten lo que se pueda aplicar.","Respuesta abierta: elijan un compromiso concreto y revísenlo la próxima semana."],d:GEN_D,pendiente:true});
     });
     L=out;
   }
