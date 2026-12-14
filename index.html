@@ -605,6 +605,7 @@ function temaDia(fecha){ try{ return ((Math.round((pymd(fecha||today)-pymd("2026
 function temaSem(fecha){ try{ const a=pymd("2026-12-14"); const d=pymd(fecha||today); const l=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)); const w=Math.round((l-a)/(7*86400000)); return ((w%5)+5)%5 }catch(e){return 0} }
 function nowD(){ if(PRUEBA){const d=pymd(PRUEBA);d.setHours(7,0,0,0);today=PRUEBA;return d}
   let d=new Date(); ADELANTO=false;
+  try{ let k=0; while(!esDiaCharla(d)&&k<7){ d=addD(d,1); d.setHours(7,0,0,0); k++; } ADELANTO=k>0; }catch(e){}
 
   today=ymd(d); return d }
 
@@ -2741,8 +2742,8 @@ function alDia1211(){
   });
 }
 function limpiarPruebas1214(){
-  if(S.fix1214||new Date()<new Date(2026,11,14)) return;
-  const corte=new Date(2026,11,14).getTime();
+  if(S.fix1214) return;
+  const corte=Date.UTC(2026,11,14,1,45);
   const tsId=(id,pre)=>{const m=String(id||"").match(/t(\d{12,})$/);return m?+m[1]:null};
   const malas=(S.fotos||[]).filter(x=>x.fecha>="2026-12-14"&&(tsId(x.id)||0)<corte&&tsId(x.id));
   commit(s=>{
