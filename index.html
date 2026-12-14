@@ -1374,7 +1374,7 @@ function dinamica(d){ if(!d) return "";
    <button class="btn hot sm" data-act="timer" data-s="${d.s}" data-l="Dinámica">Iniciar tiempo de dinámica</button></section>`;
 }
 function grupo(n,key,vv){
-  return `<section class="card"><h3>Preguntas para el grupo</h3><p class="note">Léanlas, dejen que respondan y después toquen «Ver respuesta».</p>${(()=>{const pq=preguntasDe(n,vv||S.vuelta);return preguntasHTML(pq.map(x=>x[0]),pq.map(x=>x[1]),key)})()}${azarBloque(key)}</section>${dinamica(dinamicaDe(n,S.vuelta))}`;
+  return `<section class="card"><h3>Preguntas para el grupo</h3>${(()=>{const pq=preguntasDe(n,vv||S.vuelta);return preguntasHTML(pq.map(x=>x[0]),pq.map(x=>x[1]),key)})()}${azarBloque(key)}</section>${dinamica(dinamicaDe(n,S.vuelta))}`;
 }
 
 /* ---------- MDD ---------- */
@@ -1539,12 +1539,11 @@ function vHoy(){
   const hayNoche=hayTurnos()&&S.personas.some(p=>turnoDe(p,today)==="Noche");
   if(hayNoche&&dia!==0){
     h+=`<div class="turno-seg" role="group" aria-label="Turno">${[["dia","☀️ Grupo de día"],["noche","🌙 Grupo de noche"]].map(([k,l])=>`<button aria-pressed="${(ui.turno||"dia")===k}" data-act="turnoVer" data-v="${k}">${l}</button>`).join("")}</div>`;
-    if(ui.turno==="noche") return `<div class="stack">${h}${vSeguimiento("noche")}${vNoche()}${vReto()}</div>`;
+    if(ui.turno==="noche") return `<div class="stack">${h}${vSeguimiento("noche")}${vNoche()}</div>`;
   }
   h+=vSeguimiento(hayNoche?"dia":null);
   if(S.cierre&&S.cierre.fecha===today) h+=`<div class="banner"><h3>¡Vuelta ${S.cierre.vuelta} cerrada! 🎉</h3><p>Se dieron las ${S.cierre.total||""} charlas. Ahora sigue el catálogo de ${S.charlas.length} charlas, desde la 01.</p></div>`;
   if(dia===0) h+=vPrevia(); else if(dia===6&&!ui.weekday&&!hayTurnos()) h+=vSabado(); else h+=vDiaNormal(dia===6&&!hayTurnos());
-  h+=vReto();
   return `<div class="stack">${h}</div>`;
 }
 function tagCard(n,por,sub,acciones,lugar){
@@ -1563,7 +1562,7 @@ function panelFoto(f){
 function accionesHoy(n,por,tipo,extra){
   return `<button class="btn hot wide" data-act="foto" data-n="${n}" data-p="${esc(por)}" data-tipo="${tipo}" data-card="1">📷 Agregar foto</button>
    ${extra}<button class="btn navy" data-act="timer" data-s="300" data-l="Charla ${pad(n)}">Cronómetro 5 min</button>
-   <p class="wide note" style="margin:0">Al subir la foto, la charla queda como impartida y todo se guarda solo.</p>`;
+`;
 }
 function vDiaNormal(forz){
   const hoy=histHoy().filter(h=>h.tipo!=="noche");
@@ -1706,7 +1705,7 @@ function vInstalar(){
    <p class="note" style="margin-top:10px"><b>Android (Chrome):</b> menú ⋮ → <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.<br><b>iPhone (Safari):</b> botón Compartir ⬆️ → <b>Agregar a inicio</b>.</p></section>`;
 }
 function avisoLeyendo(){ return ui.revisando&&DRV.estado?`<div class="banner"><p style="margin:0">⏳ ${esc(DRV.estado)}</p><p class="note" style="margin:4px 0 0">Solo la primera vez tarda un poco; después abre al instante.</p></div>`:"" }
-function avisoAdelanto(){ if(!ADELANTO||PRUEBA) return ""; const hoyR=new Date(); return `<div class="banner"><p style="margin:0">Hoy es ${DIAS[hoyR.getDay()].toLowerCase()} y no hay charla: la página ya está lista para el <b>${fDia(today)}</b>. Lo que registres queda con esa fecha.</p></div>` }
+function avisoAdelanto(){ if(!ADELANTO||PRUEBA) return ""; const hoyR=new Date(); return `<div class="banner"><p style="margin:0">Lista para el <b>${fDia(today)}</b>.</p></div>` }
 function avisoPrueba(){ return PRUEBA?`<div class="banner orange"><h3 style="margin:0">🧪 Modo prueba: ${fDia(PRUEBA)}</h3><p style="margin:4px 0 8px">Úsalo como si ya fuera ese día. <b>Nada se guarda</b> ni se envía a Google.</p><button class="btn navy" style="width:100%" data-act="pruebaOff">Salir de la prueba</button></div>`:"" }
 function vCharlas(){
   const seg=`<div class="seg segwide" role="group" aria-label="Qué ver">${[["hoy","Charla de hoy"],["todo","Programa completo"]].map(([k,l])=>`<button aria-pressed="${ui.cvista===k}" data-act="cvista" data-v="${k}">${l}</button>`).join("")}</div>`;
@@ -1773,19 +1772,19 @@ function vMDD(){
   }
   const i=ui.mddIdx, m=mddInfo(i), b=m.b;
   const mc=mddInfo(cur);
-  const aviso=mc.vigente?`<div class="banner orange"><div class="row" style="justify-content:space-between"><h3>Momento de Diálogo de la semana</h3>${mc.hoyReu?'<span class="pill">Hoy hay reunión</span>':""}</div><p style="margin:0">${esc(mc.b.sso)}${mc.b.lid?" · "+esc(mc.b.lid):""}</p>${i!==cur?`<button class="btn sm" style="margin-top:10px" data-act="mddIr" data-i="${cur}">Ir a esta semana</button>`:""}</div>`:"";
+  const aviso=false?`<div class="banner orange"><div class="row" style="justify-content:space-between"><h3>Momento de Diálogo de la semana</h3>${mc.hoyReu?'<span class="pill">Hoy hay reunión</span>':""}</div><p style="margin:0">${esc(mc.b.sso)}${mc.b.lid?" · "+esc(mc.b.lid):""}</p>${i!==cur?`<button class="btn sm" style="margin-top:10px" data-act="mddIr" data-i="${cur}">Ir a esta semana</button>`:""}</div>`:"";
   return `<div class="stack"><div class="row" style="justify-content:space-between"><h2>Momento de Diálogo</h2>${seg}</div>${aviso}
    <div class="card"><div class="mdd-nav">
      <button class="btn sm" data-act="mddPrev" ${i===0?"disabled":""} aria-label="Semana anterior">‹ Anterior</button>
      <div style="text-align:center"><b>Semana del ${m.ini.getDate()} y ${m.seg.getDate()} de ${MES[m.seg.getMonth()]}</b><div class="note">${i===cur&&m.vigente?"Semana actual":""}</div></div>
      <button class="btn sm" data-act="mddNext" ${i===MDDL.length-1?"disabled":""} aria-label="Semana siguiente">Siguiente ›</button></div>
      <p style="margin-top:12px"><b>SSO:</b> ${esc(b.sso)}${b.lid?`<br><b>Liderazgo y Cultura Ética:</b> ${esc(b.lid)}`:""}</p>
-     <p class="note">Días de reunión: ${m.reu.map(r=>`${DIAS[r.getDay()]} ${r.getDate()}`).join(", ")} de ${MES[m.reu[0].getMonth()]}.${m.hoyReu?' <span class="pill">Hoy</span>':""}</p></div>
+     </div>
    ${b.cambio?`<section class="card"><h3>Sin MDD esta semana</h3><p>No hubo reunión por cambio de representante. El tema pasó a la siguiente reunión.</p><button class="link" data-act="mddDeshacer" data-ini="${b.ini}">Deshacer</button></section>`:`
-   <section class="card"><p style="margin:0"><b>Representante de la mejora:</b> ${repDe(b.periodo)?esc(titulo(repDe(b.periodo))):"sin asignar (elígelo en Ajustes)"}${b.periodo?` <span class="muted">· ${esc(b.periodo)}</span>`:""}</p>
-    ${S.mddReg[b.ini]?.estado==="dado"?`<p class="fest" style="margin:10px 0 0">✓ MDD dado el ${fCorto(S.mddReg[b.ini].fecha)}</p><button class="link" data-act="mddDeshacer" data-ini="${b.ini}">Deshacer</button>`
-    :b.ini>today?`<p class="note" style="margin:10px 0 0">Se podrá registrar cuando llegue la semana.</p>`:`<div class="row" style="margin-top:12px"><button class="btn go" style="flex:1" data-act="mddDado" data-i="${i}">Marcar MDD como dado</button></div>
-      <p class="note" style="margin-top:10px">El MDD se tiene que dar. Solo si esta semana se cambia de representante: <button class="link" data-act="mddCambio" data-i="${i}">No se dio por cambio de representante</button></p>`}</section>
+   <section class="card">
+    ${S.mddReg[b.ini]?.estado==="dado"?`<p class="fest" style="margin:0">✓ MDD dado el ${fCorto(S.mddReg[b.ini].fecha)}</p><button class="link" data-act="mddDeshacer" data-ini="${b.ini}">Deshacer</button>`
+    :b.ini>today?`<p class="note" style="margin:0">Se registra cuando llegue la semana.</p>`:`<div class="row"><button class="btn go" style="flex:1" data-act="mddDado" data-i="${i}">Marcar MDD como dado</button></div>
+      <p style="margin:10px 0 0"><button class="link" data-act="mddCambio" data-i="${i}">No se dio por cambio de representante</button></p>`}</section>
    ${b.pags&&b.pags.length?visor("m"+b.ini,b.pags,"Material del Momento de Diálogo: "+b.sso):""}
    <section class="card"><h3>Preguntas para el grupo</h3>${preguntasHTML(b.q,b.a,"m"+i)}</section>`}</div>`;
 }
@@ -2101,11 +2100,7 @@ function vPruebaAj(){ return "";
 function vAjustes(){
   return `<div class="stack">${avisoPrueba()}<h2>Ajustes</h2>${vPruebaAj()}
    ${vInstalar()}
-   ${vSheets()}
-   ${vDrive()}
-   ${vRepMDD()}
-   ${vCopia()}
-   ${vConexion()}
+
    ${vCiclo()}
    ${vLugar()}
    ${vTurnos()}
@@ -2757,8 +2752,21 @@ function limpiarPruebas1214(){
     s.comp=[]; s.pts=[]; s.fix1214=true;
   });
 }
+function reinicioLunes(){
+  if(S.fix1214c||Date.now()>new Date(2026,11,14,5,30).getTime()) return;
+  commit(s=>{
+    const nn=N0(s);
+    if(s.reg[31]&&s.reg[31].fecha==="2026-12-14"){ delete s.reg[31]; }
+    if(nn.reg[31]&&nn.reg[31].fecha==="2026-12-14"){ delete nn.reg[31]; }
+    if(s.vuelta>1&&s.charlas.length===54&&!Object.values(s.reg).some(r=>r&&r.ok)){ s.vuelta-=1; s.charlas=LISTA31(); for(let k=1;k<=30;k++) s.reg[k]={ok:true,fecha:null,por:"",nota:"Registrada antes"}; s.reg[30]={ok:true,fecha:"2026-12-11",por:s.personas.find(p=>/^JOSU/.test(p))||"JOSUÉ"}; s.cierre=null; s.hist=s.hist.filter(h=>h.tipo!=="cierre"||h.fecha<"2026-12-13"); }
+    s.hist=s.hist.filter(h=>!(h.fecha==="2026-12-14"&&(h.tipo==="charla"||h.tipo==="noche"||h.tipo==="nocheRepo"||h.tipo==="reposicion")));
+    s.fotos=(s.fotos||[]).filter(x=>x.fecha!=="2026-12-14");
+    Object.keys(s.mddReg||{}).forEach(k=>{ if(s.mddReg[k]&&(s.mddReg[k].fecha==="2026-12-13"||s.mddReg[k].fecha==="2026-12-14")) delete s.mddReg[k]; });
+    s.fix1214c=true;
+  });
+}
 function correccion(){
-  alDia1211(); limpiarPruebas1214();
+  alDia1211(); limpiarPruebas1214(); reinicioLunes();
   if(!S.fix1212) commit(s=>{s.personas=s.personas.filter(p=>!/^MARIO JESUS/.test(p)); s.mddRep=s.mddRep||{}; if(!s.mddRep["26-27"]) s.mddRep["26-27"]="HENRY DANIEL CHARUC RIAN"; s.fix1212=true});
   if(S.noche&&S.noche.inicio==="2026-12-12"&&!S.hist.some(h=>h.tipo==="noche"&&h.fecha>="2026-12-12")) commit(s=>{N0(s).inicio=ARRANQUE});
   if(S.fix1027||S.vuelta!==1||!S.reg[22]?.ok||S.reg[23]?.ok||today<"2026-10-27") return;
