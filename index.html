@@ -122,6 +122,7 @@ p{margin:0 0 10px}
 .preg.closed{background:transparent;border:2px dashed var(--orange);font:700 1.1rem var(--display);color:var(--orange-2);align-items:center}
 .preg p{margin:0;font-size:1.08rem;font-weight:600}
 .preg .mini{margin-top:8px}
+.pacc{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.pacc .mini{margin-top:6px}
 .din{background:var(--warn-soft);border:0}
 .din ol{margin:6px 0 12px;padding-left:22px}
 .din li{margin:4px 0}
@@ -1371,14 +1372,14 @@ document.addEventListener("dblclick",e=>{const b=e.target.closest(".zbox");if(!b
 function docCharla(n,key,vv){
   const keys=paginasCharla(n);
   return `<section><h3 class="sec">Hoja de la charla ${pad(n)}</h3>${visor(key,keys,`Charla ${pad(n)}: ${temaDe(n)}`)}</section>
-   <section class="card"><h3>Resumen para decir al grupo</h3><p class="note" style="margin-top:-4px">Tomado de la hoja de la charla. Cambia en cada vuelta.</p><ul class="pts">${resumen(n,vv||S.vuelta).map(p=>`<li>${esc(p)}</li>`).join("")}</ul></section>`;
+   <section class="card"><h3>Resumen para decir al grupo</h3><ul class="pts">${resumen(n,vv||S.vuelta).map(p=>`<li>${esc(p)}</li>`).join("")}</ul></section>`;
 }
 function preguntasHTML(qs,as,key){
   return qs.slice(0,2).map((q,i)=>{
     const id=`${key}-${i}`, a=as&&as[i];
-    return `<div class="preg"><b>${i+1}</b><div><p>${esc(q)}</p>
-      ${a?(ui.rev[id+"a"]?`<p class="resp">Respuesta: ${esc(a)}</p>`:`<button class="link mini" data-act="rev" data-id="${id}a">Ver respuesta</button> `):""}
-      <button class="link mini" data-act="big" data-q="${esc(q)}">Mostrar en grande</button></div></div>`;
+    return `<div class="preg"><b>${i+1}</b><div><p>${esc(q)}</p><div class="pacc">
+      ${a?(ui.rev[id+"a"]?`<p class="resp">Respuesta: ${esc(a)}</p>`:`<button class="link mini" data-act="rev" data-id="${id}a">Ver respuesta</button>`):""}
+      <button class="link mini" data-act="big" data-q="${esc(q)}">Mostrar en grande</button></div></div></div>`;
   }).join("");
 }
 function dinamica(d){ if(!d) return "";
@@ -1723,7 +1724,7 @@ function avisoAdelanto(){ if(!ADELANTO||PRUEBA) return ""; const hoyR=new Date()
 function avisoPrueba(){ return PRUEBA?`<div class="banner orange"><h3 style="margin:0">🧪 Modo prueba: ${fDia(PRUEBA)}</h3><p style="margin:4px 0 8px">Úsalo como si ya fuera ese día. <b>Nada se guarda</b> ni se envía a Google.</p><button class="btn navy" style="width:100%" data-act="pruebaOff">Salir de la prueba</button></div>`:"" }
 function vCharlas(){
   const seg=`<div class="seg segwide" role="group" aria-label="Qué ver">${[["hoy","Charla de hoy"],["todo","Programa completo"]].map(([k,l])=>`<button aria-pressed="${ui.cvista===k}" data-act="cvista" data-v="${k}">${l}</button>`).join("")}</div>`;
-  return `<div class="stack">${avisoPrueba()}${avisoAdelanto()}${avisoLectura()}${avisoLeyendo()}${seg}${ui.cvista==="hoy"?avisoInstalar()+avisoPuesta()+vHoy():vPrograma()}</div>`;
+  return `<div class="stack">${avisoPrueba()}${avisoAdelanto()}${avisoLectura()}${avisoLeyendo()}${avisoInstalar()+avisoPuesta()+vHoy()}</div>`;
 }
 function vPrograma(){
   const pend=pendientes(), first=pend[0]?.n; const pr=proyeccion();
@@ -1815,7 +1816,7 @@ function vColaboradores(){
     :`<div class="srow"><span><b>${esc(titulo(p))}</b>${sub?`<br><span class="muted">${sub}</span>`:""}</span><span style="white-space:nowrap"><button class="mini-b" data-act="pRenSi" data-p="${esc(p)}" aria-label="Cambiar el nombre de ${esc(corto(p))}">✏️</button> <button class="mini-b del" data-act="pDel" data-i="${S.personas.indexOf(p)}" aria-label="Quitar a ${esc(corto(p))}">✕</button></span></div>`;
   let h=`<section class="card"><h3>Colaboradores</h3>`;
   if(nc.length){
-    h+=`<p class="note">Según el Excel de turnos. Toca ✏️ para escribir el nombre completo.</p>`;
+    h+=``;
     const areas=[...new Set(nc.map(x=>x.area))];
     areas.forEach(ar=>{
       h+=`<h4 style="margin:12px 0 4px">${esc(ar)}</h4>`;
@@ -1830,7 +1831,7 @@ function vColaboradores(){
     h+=`<p class="note">Cuando subas el Excel de turnos, esta lista se ordena por área según el Excel.</p>`+S.personas.map(p=>fila(p,"")).join("");
   }
   h+=`<div class="row" style="margin-top:12px"><input type="text" id="nuevoCol" placeholder="Nombre completo del nuevo colaborador" aria-label="Nuevo colaborador"><button class="btn sm navy" data-act="pAdd">Agregar</button></div>
-   <p class="note" style="margin-top:8px">Siguientes en la fila: ${q.slice(0,5).map(corto).map(esc).join(" → ")}</p></section>`;
+   <p class="note" style="margin-top:8px">Siguientes en la fila: ${q.slice(0,5).map(titulo).map(esc).join(" → ")}</p></section>`;
   return h;
 }
 function leerAusF(){
@@ -1839,21 +1840,21 @@ function leerAusF(){
   if(g("afTipo")) f.tipo=g("afTipo").value;
   if(g("afDesde")) f.desde=g("afDesde").value;
   if(g("afHasta")) f.hasta=g("afHasta").value;
+  if(g("afNom")) f.sel=g("afNom").value?[g("afNom").value]:[];
 }
 function vAusencias(){
   const vig=S.ausencias.filter(a=>a.hasta>=today).sort((a,b)=>a.desde<b.desde?-1:(a.desde>b.desde?1:(a.nombre<b.nombre?-1:1)));
   if(!ui.ausF) ui.ausF={tipo:"falta",desde:today,hasta:today,sel:[]};
   const a=ui.ausF;
   return `<section class="card"><h3>Ausencias, permisos y vacaciones</h3>
-   <p class="note">Toca a todos los que no van a llegar. Puedes marcar varios a la vez.</p>
-   <div class="chips">${S.personas.map(p=>`<button class="chip small" aria-pressed="${a.sel.includes(p)}" data-act="afTog" data-p="${esc(p)}">${esc(corto(p))}</button>`).join("")}</div>
-   <div class="form" style="margin-top:12px">
+   <div class="form">
+    <label>Colaborador<select id="afNom"><option value="">Elegir…</option>${optPersonas(a.sel[0])}</select></label>
     <label>Motivo<select id="afTipo">${Object.entries(TIPOS_AUS).map(([k,l])=>`<option value="${k}" ${a.tipo===k?"selected":""}>${l}</option>`).join("")}</select></label>
     <label>Desde<input type="date" id="afDesde" value="${esc(a.desde)}"></label>
     <label>Hasta (último día que no está)<input type="date" id="afHasta" value="${esc(a.hasta)}"></label>
    </div>
-   <button class="btn navy" style="width:100%" data-act="afGuardar" ${a.sel.length?"":"disabled"}>${a.sel.length?`Guardar ${a.sel.length} y recalcular`:"Elige al menos uno"}</button>
-   ${vig.length?`<h3 style="margin-top:16px">Registradas</h3>${vig.map(x=>`<div class="srow"><span><b>${esc(corto(x.nombre))}</b> · ${TIPOS_AUS[x.tipo]} · ${x.desde===x.hasta?fDia(x.desde):`${fDia(x.desde)} al ${fDia(x.hasta)}`}<br><span class="muted">Regresa: ${fDia(ymd(addD(pymd(x.hasta),1)))}</span></span><button class="link" data-act="afQuitar" data-id="${esc(x.id)}">Quitar</button></div>`).join("")}`:""}</section>`;
+   <button class="btn navy" style="width:100%" data-act="afGuardar">Guardar</button>
+   ${vig.length?`<h3 style="margin-top:16px">Registradas</h3>${vig.map(x=>`<div class="srow"><span><b>${esc(titulo(x.nombre))}</b> · ${TIPOS_AUS[x.tipo]} · ${x.desde===x.hasta?fDia(x.desde):`${fDia(x.desde)} al ${fDia(x.hasta)}`}<br><span class="muted">Regresa: ${fDia(ymd(addD(pymd(x.hasta),1)))}</span></span><button class="link" data-act="afQuitar" data-id="${esc(x.id)}">Quitar</button></div>`).join("")}`:""}</section>`;
 }
 function linkSubir(carpeta,txt){
   const gh=repoGitHub(); if(!gh) return "";
@@ -2056,7 +2057,6 @@ function vLugar(){
   const L=(S.lugares&&S.lugares.lista&&S.lugares.lista.length)?S.lugares.lista:LUGARES_DEF;
   const act=lugarDe(today); const dom=domingoDe(pymd(today));
   return `<section class="card"><h3>Lugar de la charla</h3>
-   <p class="note">Cambia cada semana, en este orden. Sale en la charla de hoy, en la foto y en el mensaje.</p>
    <div class="form">
     <label>Esta semana toca en<select id="lugHoy">${L.map((x,i)=>`<option value="${i}" ${x===act?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
     <label>Lugares, en orden (separados por coma)<input type="text" id="lugLista" value="${esc(L.join(", "))}"></label>
@@ -2074,33 +2074,40 @@ function vTurnos(){
   const tch=t=>t?`<span class="tchip ${t==="Día"?"dia":t==="Noche"?"noche":"desc"}">${t}</span>`:"";
   const aj=(S.turnoAj||[]).filter(x=>x.hasta>=today);
   return `<section class="card"><h3>Calendario de turnos</h3>
-   ${hayTurnos()?`<p class="note">${DRV.turnos.map(a=>`${esc(a.area)} (ciclo de ${a.ciclo} ${a.ciclo===1?"semana":"semanas"}${a.sinFecha?", sin fechas: se tomó la primera semana fechada como semana 1":""})`).join(" · ")}.</p>
-   ${sinAsig.length?`<div class="banner orange"><b>Falta el nombre completo de:</b> ${sinAsig.map(x=>esc(x.nombre)).join(", ")}. Escríbelo en <b>Colaboradores</b>.</div>`:""}
+   ${hayTurnos()?`${sinAsig.length?`<div class="banner orange"><b>Falta el nombre completo de:</b> ${sinAsig.map(x=>esc(x.nombre)).join(", ")}. Escríbelo en <b>Colaboradores</b>.</div>`:""}
    <details style="margin-top:10px"><summary class="note">Ver quién es quién en el Excel</summary>
    ${nombres.map((x,i)=>{const k=x.area+"|"+x.nombre;return `<div class="pdrow"><div><b>${esc(x.nombre)}</b><div class="note">${esc(x.area)}</div></div><select data-mapa="${esc(k)}" aria-label="Quién es ${esc(x.nombre)}"><option value="">¿Quién es?</option>${S.personas.map(p=>`<option value="${esc(p)}" ${m[k]===p?"selected":""}>${esc(corto(p))}</option>`).join("")}</select></div>
      ${!m[k]?`<div class="row" style="margin:6px 0 8px"><input type="text" id="mn-${i}" placeholder="Nombre completo de ${esc(x.nombre)}" aria-label="Nombre completo"><button class="btn sm navy" data-act="mapaNuevo" data-k="${esc(k)}" data-i="${i}">Agregar</button></div>`:""}`}).join("")}
    </details>
-   <h3 style="margin-top:14px">Hoy</h3><p class="note">${hoyL.map(([p,tt])=>`${esc(corto(p))}${tch(tt)}`).join(" · ")||"Sin datos para hoy."}</p>`
-   :`<p class="note">Todavía no hay Excel de turnos. Súbelo a la carpeta <b>documentos/turnos</b> y la página lo lee sola: así se separan el grupo de día y el de noche.</p>${linkSubir("turnos","📤 Subir el Excel de turnos")}`}
+   <h3 style="margin-top:14px">Hoy</h3>${hoyL.map(([p,tt])=>`<div class="srow"><span>${esc(titulo(p))}</span>${tch(tt)}</div>`).join("")||`<p class="note">Sin datos para hoy.</p>`}`
+   :`<p class="note">Sin Excel de turnos.</p>`}
    <h3 style="margin-top:14px">Cambiar a alguien de turno</h3>
    <div class="form">
-    <label>Colaborador<select id="tajNom"><option value="*TODOS*">Todos (por ejemplo, todos pasan a día)</option>${S.personas.map(p=>`<option value="${esc(p)}">${esc(corto(p))}</option>`).join("")}</select></label>
+    <label>Colaborador<select id="tajNom"><option value="*TODOS*">Todos (por ejemplo, todos pasan a día)</option>${optPersonas()}</select></label>
     <label>Turno<select id="tajTurno"><option>Día</option><option>Noche</option><option>Descanso</option><option>Vacaciones</option></select></label>
     <label>Desde<input type="date" id="tajDesde" value="${today}"></label>
     <label>Hasta (vacío = hasta nuevo aviso)<input type="date" id="tajHasta" value=""></label>
    </div>
    <button class="btn navy" style="width:100%" data-act="tajGuardar">Guardar cambio de turno</button>
-   ${aj.length?aj.map(x=>`<div class="srow"><span><b>${x.nombre==="*TODOS*"?"Todos":esc(corto(x.nombre))}</b> · ${x.turno} · ${x.desde===x.hasta?fDia(x.desde):x.hasta.startsWith("9999")?`desde ${fDia(x.desde)}, hasta nuevo aviso`:`${fDia(x.desde)} al ${fDia(x.hasta)}`}</span><button class="link" data-act="tajQuitar" data-id="${esc(x.id)}">Quitar</button></div>`).join(""):""}</section>`;
+   ${aj.length?aj.map(x=>`<div class="srow"><span><b>${x.nombre==="*TODOS*"?"Todos":esc(titulo(x.nombre))}</b> · ${x.turno} · ${x.desde===x.hasta?fDia(x.desde):x.hasta.startsWith("9999")?`desde ${fDia(x.desde)}, hasta nuevo aviso`:`${fDia(x.desde)} al ${fDia(x.hasta)}`}</span><button class="link" data-act="tajQuitar" data-id="${esc(x.id)}">Quitar</button></div>`).join(""):""}</section>`;
+}
+function optPersonas(sel,lista){
+  return (lista||S.personas).slice().sort((x,y)=>titulo(x).localeCompare(titulo(y))).map(p=>`<option value="${esc(p)}" ${p===sel?"selected":""}>${esc(titulo(p))}</option>`).join("");
 }
 function vCiclo(){
-  const ult=Math.max(0,...Object.entries(S.reg).filter(([n,r])=>r&&r.ok).map(([n])=>+n));
+  const g=ui.cicG||"dia", noche=g==="noche";
+  const lista=noche?listaNoche():S.charlas, reg=noche?N0().reg:S.reg;
+  const dadas=lista.filter(c=>reg[c.n]&&reg[c.n].ok), ult=dadas.length?dadas[dadas.length-1].n:0;
+  const porUlt=ult?reg[ult].por:"";
+  let gente=S.personas.filter(p=>{const t=turnoDe(p,today);return noche?t==="Noche":t!=="Noche"});
+  if(!gente.length) gente=S.personas;
+  if(porUlt&&!gente.includes(porUlt)) gente=[porUlt,...gente];
   return `<section class="card"><h3>Corregir el ciclo</h3>
-   <p class="note">Si la página no va donde van ustedes: indica la última charla que se dio, quién y cuándo. Desde ahí sigue sola.</p>
    <div class="form">
-    <label>Grupo<select id="cicGrupo"><option value="dia">☀️ Día</option><option value="noche">🌙 Noche</option></select></label>
-    <label>Última charla dada<select id="cicN">${S.charlas.map(c=>`<option value="${c.n}" ${c.n===ult?"selected":""}>${pad(c.n)} · ${esc(temaDe(c.n))}</option>`).join("")}</select></label>
-    <label>La dio<select id="cicPor">${S.personas.map(p=>`<option value="${esc(p)}">${esc(corto(p))}</option>`).join("")}</select></label>
-    <label>Fecha<input type="date" id="cicFecha" value="${ymd(addD(pymd(today),-1))}"></label>
+    <label>Grupo<select id="cicGrupo" data-cicg="1"><option value="dia" ${noche?"":"selected"}>☀️ Día</option><option value="noche" ${noche?"selected":""}>🌙 Noche</option></select></label>
+    <label>Última charla dada<select id="cicN"><option value="0" ${ult?"":"selected"}>Ninguna todavía (empieza en la 01)</option>${lista.map(c=>`<option value="${c.n}" ${c.n===ult?"selected":""}>${pad(c.n)} · ${esc(temaDe(c.n))}</option>`).join("")}</select></label>
+    <label>La dio<select id="cicPor"><option value="">Elegir…</option>${optPersonas(porUlt,gente)}</select></label>
+    <label>Fecha<input type="date" id="cicFecha" value="${ult&&reg[ult].fecha?reg[ult].fecha:today}"></label>
    </div>
    <button class="btn navy" style="width:100%" data-act="cicloAplicar">Corregir y recalcular</button></section>`;
 }
@@ -2112,15 +2119,13 @@ function vPruebaAj(){ return "";
    :`<div class="form"><label>Probar como si fuera el<input type="date" id="pruebaF" value="${sug}"></label></div><button class="btn hot" style="width:100%" data-act="pruebaOn">Empezar la prueba</button>`}</section>`;
 }
 function vAjustes(){
-  return `<div class="stack">${avisoPrueba()}<h2>Ajustes</h2>${vPruebaAj()}
-   ${vInstalar()}
-
+  return `<div class="stack"><h2>Ajustes</h2>
    ${vCiclo()}
    ${vLugar()}
    ${vTurnos()}
-   ${vColaboradores()}
    ${vAusencias()}
-   ${vSubir()}</div>`;
+   ${vColaboradores()}
+   ${vInstalar()}</div>`;
 }
 
 /* ---------- render ---------- */
@@ -2133,7 +2138,7 @@ function render(){ try{TOTAL=S.charlas.length}catch(e){}
   $("#fecha").textContent=fLargo(d);
   $("#vueltaTxt").textContent=`Vuelta ${S.vuelta}`;
     const verN=tab==="charlas"&&ui.turno==="noche"&&ui.cvista!=="todo"; const hx=verN?hechasNoche():hn;
-  $("#vueltaTxt").textContent=verN?`Noche · vuelta ${N0().vuelta}`:`Vuelta ${S.vuelta}`;
+  $("#vueltaTxt").textContent=verN?`Noche · vuelta ${N0().vuelta}`:`Día · vuelta ${S.vuelta}`;
   const tx=verN?listaNoche().length:TOTAL;
   $("#progTxt").textContent=`${hx}/${tx}`;
   $("#barFill").style.width=(hx/tx*100)+"%";
@@ -2321,6 +2326,7 @@ let fotoT=null;
 document.addEventListener("change",e=>{if(e.target.classList&&e.target.classList.contains("subAsig")&&ui.sub)ui.sub.asig[+e.target.dataset.pi]=+e.target.value});
 document.addEventListener("change",e=>{const sel=e.target.closest&&e.target.closest("[data-pd]");if(!sel)return;(ui.pd||(ui.pd={}))[sel.dataset.pd]=sel.value;const sh=$("#sheet"),sc=sh.scrollTop;modalPuesta();sh.scrollTop=sc});
 document.addEventListener("change",e=>{const sel=e.target.closest&&e.target.closest("[data-rep]");if(!sel)return;const per=sel.dataset.rep,v=sel.value;commit(s=>{if(v)s.mddRep[per]=v;else delete s.mddRep[per]},v?`Representante de ${per}: ${corto(v)}`:"Representante quitado")});
+document.addEventListener("change",e=>{if(e.target&&e.target.dataset&&e.target.dataset.cicg){ui.cicG=e.target.value;render()}});
 document.addEventListener("change",e=>{const sel=e.target.closest&&e.target.closest("[data-mapa]");if(!sel)return;const k=sel.dataset.mapa,v=sel.value;commit(s=>{(s.mapaTurnos=s.mapaTurnos||{})[k]=v||null},v?`${k.split("|")[1]} = ${corto(v)}`:"Sin asignar")});
 document.addEventListener("input",e=>{
   if(!ui.foto||!["fPor","fArea"].includes(e.target.id)||!$("#fPor")) return;
@@ -2512,13 +2518,17 @@ document.addEventListener("click",async e=>{
       commit(s=>{if(!s.personas.includes(v))s.personas.push(v);(s.mapaTurnos=s.mapaTurnos||{})[k]=v},`${corto(v)} agregado y asignado en el calendario`); break; }
     case "cicloAplicar": {
       const N=+$("#cicN").value, por=$("#cicPor").value, fe=$("#cicFecha").value, gr=$("#cicGrupo").value;
+      if(N===0){ confirmar(`¿${gr==="noche"?"Grupo de noche":"Grupo de día"}: empezar desde la 01?`,"Sí",()=>commit(s=>{
+          if(gr==="noche"){const nn=N0(s); listaNoche(s).forEach(({n:k})=>delete nn.reg[k]); s.hist=s.hist.filter(h=>!(h.tipo==="noche"&&h.vuelta===nn.vuelta));}
+          else { s.charlas.forEach(({n:k})=>delete s.reg[k]); s.hist=s.hist.filter(h=>!(h.tipo==="charla"&&h.vuelta===s.vuelta)); s.cover=null; }
+        },"Listo: sigue la 01.")); break; }
       if(gr==="noche"){ if(!listaNoche().some(c=>c.n===N)||!por||!fe){toast("Completa número, colaborador y fecha.");break}
-        confirmar(`¿Grupo de noche: dejar la ${pad(N)} como la última, dada por ${esc(corto(por))} el ${fCorto(fe)}?`,"Sí, corregir",()=>commit(s=>{const nn=N0(s);
+        confirmar(`¿Grupo de noche: dejar la ${pad(N)} como la última, dada por ${esc(titulo(por))} el ${fCorto(fe)}?`,"Sí, corregir",()=>commit(s=>{const nn=N0(s);
           listaNoche(s).forEach(({n:k})=>{ if(k<N){ if(!nn.reg[k]?.ok) nn.reg[k]={ok:true,fecha:null,por:"",nota:"Registrada antes"} } else if(k>N) delete nn.reg[k]; });
           nn.reg[N]={ok:true,fecha:fe,por}; if(!nn.inicio) nn.inicio=fe; s.hist.push({vuelta:nn.vuelta,n:N,fecha:fe,por,tipo:"noche",nota:"Corrección"});
-        },`Grupo de noche: sigue la ${pad(N%TOTAL+1)}.`)); break; }
+        },`Grupo de noche: sigue la ${pad(N+1)}.`)); break; }
       if(!S.charlas.some(c=>c.n===N)||!por||!fe){toast("Completa número, colaborador y fecha.");break}
-      confirmar(`¿Dejar la charla ${pad(N)} como la última, dada por ${esc(corto(por))} el ${fCorto(fe)}? Después sigue la siguiente.`,"Sí, corregir",()=>commit(s=>{
+      confirmar(`¿Grupo de día: dejar la ${pad(N)} como la última, dada por ${esc(titulo(por))} el ${fCorto(fe)}? Después sigue la siguiente.`,"Sí, corregir",()=>commit(s=>{
         s.charlas.forEach(({n:k})=>{ if(k<N){ if(!s.reg[k]?.ok) s.reg[k]={ok:true,fecha:null,por:"",nota:"Registrada antes"} } else if(k>N) delete s.reg[k]; });
         s.reg[N]={ok:true,fecha:fe,por}; s.hist=s.hist.filter(h=>!(h.vuelta===s.vuelta&&h.n===N&&h.tipo==="charla")); s.hist.push({vuelta:s.vuelta,n:N,fecha:fe,por,tipo:"charla",nota:"Corrección"}); s.cover=null;
       },`Listo: la última fue la ${pad(N)}. Sigue la siguiente.`)); break; }
@@ -2571,7 +2581,7 @@ document.addEventListener("click",async e=>{
     case "afTog": { leerAusF(); const p=t.dataset.p, s=ui.ausF.sel; ui.ausF.sel=s.includes(p)?s.filter(x=>x!==p):[...s,p]; render(); break; }
     case "afGuardar": {
       leerAusF(); const a=ui.ausF;
-      if(!a.sel.length){toast("Elige al menos un colaborador.");break}
+      if(!a.sel.length){toast("Elige el colaborador.");break}
       if(!a.desde||!a.hasta||a.hasta<a.desde){toast("Revisa las fechas: «hasta» debe ser igual o después de «desde».");break}
       const sel=[...a.sel]; ui.ausF={tipo:a.tipo,desde:a.desde,hasta:a.hasta,sel:[]}; document.activeElement&&document.activeElement.blur();
       commit(s=>{sel.forEach((nombre,i)=>s.ausencias.push({id:"a"+Date.now().toString(36)+i,nombre,tipo:a.tipo,desde:a.desde,hasta:a.hasta}));if(s.cover&&s.cover.fecha===today)s.cover=null;intentarCerrar(s)},
