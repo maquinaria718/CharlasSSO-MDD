@@ -1720,10 +1720,15 @@ function avisoPuesta(){
 }
 /* ---------- instalar en la pantalla de inicio ---------- */
 let pedirInstalar=null;
-const instalada=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+const enApp=()=>{try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: minimal-ui)").matches||navigator.standalone===true}catch(e){return false}};
+let yaInstalada=false; try{yaInstalada=localStorage.getItem("sso-instalada")==="1"}catch(e){}
+const marcarInstalada=()=>{yaInstalada=true;try{localStorage.setItem("sso-instalada","1")}catch(e){}};
+if(enApp()) marcarInstalada();
+try{ if(navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(l=>{if(l&&l.length){marcarInstalada();renderPronto()}}).catch(()=>{}); }catch(e){}
+const instalada=()=>enApp()||yaInstalada;
 const esIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedirInstalar=e;renderPronto()});
-window.addEventListener("appinstalled",()=>{pedirInstalar=null;toast("CHARLAS-MDD quedó en tu pantalla de inicio");renderPronto()});
+window.addEventListener("appinstalled",()=>{pedirInstalar=null;marcarInstalada();toast("CHARLAS-MDD quedó en tu pantalla de inicio");renderPronto()});
 if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 function avisoInstalar(){
   if(instalada()) return "";
@@ -1735,10 +1740,10 @@ function avisoInstalar(){
    <div class="row">${btn}<button class="btn sm" data-act="instalarNo">Ahora no</button></div></div></div>`;
 }
 function vInstalar(){
-  if(instalada()) return `<section class="card"><h3>App en el teléfono</h3><p class="note">✓ CHARLAS-MDD ya está instalada en este teléfono.</p></section>`;
+  if(instalada()) return `<section class="card"><h3>App en el teléfono</h3><p class="note">✓ Ya está instalada en este teléfono. Ábrela desde su ícono; no hace falta instalarla otra vez.</p></section>`;
   return `<section class="card"><h3>Instalar en la pantalla de inicio</h3>
    ${pedirInstalar?`<button class="btn hot" style="width:100%" data-act="instalar">📲 Instalar CHARLAS-MDD</button>`:""}
-   <p class="note" style="margin-top:10px"><b>Android (Chrome):</b> menú ⋮ → <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.<br><b>iPhone (Safari):</b> botón Compartir ⬆️ → <b>Agregar a inicio</b>.</p></section>`;
+   <p class="note" style="margin-top:10px">Instálala una sola vez. <b>Android (Chrome):</b> menú ⋮ → <b>Instalar app</b>.<br><b>iPhone (Safari):</b> botón Compartir ⬆️ → <b>Agregar a inicio</b>.</p></section>`;
 }
 function avisoLeyendo(){ return ui.revisando&&DRV.estado?`<div class="banner"><p style="margin:0">⏳ ${esc(DRV.estado)}</p><p class="note" style="margin:4px 0 0">Solo la primera vez tarda un poco; después abre al instante.</p></div>`:"" }
 function avisoAdelanto(){ if(!ADELANTO||PRUEBA) return ""; const hoyR=new Date(); return `<div class="banner"><p style="margin:0">Lista para el <b>${fDia(today)}</b>.</p></div>` }

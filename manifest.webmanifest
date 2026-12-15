@@ -1,12 +1,12 @@
 {
-  "id": "./",
+  "id": "/CharlasSSO-MDD/",
   "name": "Charlas SSO - MDD",
   "short_name": "Charlas SSO",
-  "description": "Charla SSO de 5 minutos y Momentos de Diálogo: a quién le toca hoy, foto y mensaje para WhatsApp, compromisos con seguimiento.",
+  "description": "Charla SSO de 5 minutos y Momentos de Diálogo: a quién le toca hoy, ATS y PDT, foto y mensaje para WhatsApp.",
   "lang": "es",
   "dir": "ltr",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/CharlasSSO-MDD/",
+  "scope": "/CharlasSSO-MDD/",
   "display": "standalone",
   "display_override": [
     "standalone",
@@ -54,5 +54,12 @@
       "form_factor": "narrow",
       "label": "Resumen y preguntas para el grupo"
     }
-  ]
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://maquinaria718.github.io/CharlasSSO-MDD/manifest.webmanifest"
+    }
+  ],
+  "prefer_related_applications": false
 }
