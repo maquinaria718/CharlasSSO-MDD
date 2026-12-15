@@ -542,7 +542,7 @@ function puntosDeTexto(txt){
     .filter(s=>{const k=s.toLowerCase();if(vistos.has(k))return false;vistos.add(k);return true});
 }
 
-function resumen(n,v){ if(n>100){const d=R54[n]||[];return d.length?rotar(d,3,v):[]}const nuevoTema=typeof DRV!=="undefined"&&DRV.tema&&DRV.tema[n]; const d=((nuevoTema||!(RPDF[n]||[]).length)&&DRV.puntos&&DRV.puntos[n]&&DRV.puntos[n].length>=3)?DRV.puntos[n]:(RPDF[n]||[]);return d.length?rotar(d,3,v):[]}
+function resumen(n,v){ if(n>100){return (R54[n]||[]).slice()}const nuevoTema=typeof DRV!=="undefined"&&DRV.tema&&DRV.tema[n]; const d=((nuevoTema||!(RPDF[n]||[]).length)&&DRV.puntos&&DRV.puntos[n]&&DRV.puntos[n].length>=3)?DRV.puntos[n]:(RPDF[n]||[]);return d.length?rotar(d,3,v):[]}
 function poolPreg(n){ if(n>100) return (Q54[n]||[]).map(q=>[q,"Respuesta abierta: escuchen a todos y comenten."]);
   const base=C[n].q.slice(0,2).map((q,i)=>[q,(C[n].a&&C[n].a[i])||(QB_FILL[n]&&QB_FILL[n][i])||"Respuesta abierta: escuchen a todos y comenten."]);
   return [...base,...(QB_NEW[n]||[])];
@@ -2354,8 +2354,8 @@ function resumenWA(n,v){
   for(const p of pts){
     let x=p; const m=p.match(/^.{40,}?[.;](?=\s|$)/); if(m&&p.length>170) x=m[0];
     x=x.replace(/[;,:]$/,"."); if(!/[.!?]$/.test(x)) x+=".";
-    if(out.length&&tot+x.length>360) break;
-    out.push(x); tot+=x.length; if(out.length>=3) break;
+    if(out.length&&tot+x.length>430) break;
+    out.push(x); tot+=x.length; if(out.length>=6) break;
   }
   return out;
 }
