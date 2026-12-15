@@ -54,12 +54,5 @@
       "form_factor": "narrow",
       "label": "Resumen y preguntas para el grupo"
     }
-  ],
-  "related_applications": [
-    {
-      "platform": "webapp",
-      "url": "https://maquinaria718.github.io/CharlasSSO-MDD/manifest.webmanifest"
-    }
-  ],
-  "prefer_related_applications": false
+  ]
 }

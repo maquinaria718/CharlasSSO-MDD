@@ -1730,19 +1730,20 @@ const esIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedirInstalar=e;renderPronto()});
 window.addEventListener("appinstalled",()=>{pedirInstalar=null;marcarInstalada();toast("CHARLAS-MDD quedó en tu pantalla de inicio");renderPronto()});
 if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+const esWA=()=>/WhatsApp|FBAN|FBAV|Instagram|; wv\)/i.test(navigator.userAgent);
+function pasosAndroid(){ return esWA()?"Primero toca <b>⋮</b> arriba a la derecha → <b>Abrir en Chrome</b>. Ahí toca <b>⋮</b> → <b>Instalar app</b>.":"Toca <b>⋮</b> (arriba a la derecha) → <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>. Hazlo una sola vez."; }
 function avisoInstalar(){
   if(instalada()) return "";
   try{if(localStorage.getItem("sso-instalar-no")===today)return ""}catch(e){}
   const btn=pedirInstalar?`<button class="btn hot" style="flex:1" data-act="instalar">📲 Instalar</button>`:"";
-  if(!btn&&!esIOS()) return "";
   return `<div class="banner orange inst"><img src="iconos/icon-192.png" alt="" width="52" height="52"><div style="flex:1"><h3 style="margin:0">Instala CHARLAS-MDD</h3>
-   <p style="margin:4px 0 10px">${btn?"Queda como app en tu pantalla de inicio, con su ícono.":"Toca <b>Compartir</b> ⬆️ y luego <b>Agregar a inicio</b>."}</p>
+   <p style="margin:4px 0 10px">${btn?"Queda como app en tu pantalla de inicio, con su ícono.":esIOS()?"En Safari toca <b>Compartir</b> ⬆️ y luego <b>Agregar a inicio</b>.":pasosAndroid()}</p>
    <div class="row">${btn}<button class="btn sm" data-act="instalarNo">Ahora no</button></div></div></div>`;
 }
 function vInstalar(){
   if(instalada()) return `<section class="card"><h3>App en el teléfono</h3><p class="note">✓ Ya está instalada en este teléfono. Ábrela desde su ícono; no hace falta instalarla otra vez.</p></section>`;
   return `<section class="card"><h3>Instalar en la pantalla de inicio</h3>
-   ${pedirInstalar?`<button class="btn hot" style="width:100%" data-act="instalar">📲 Instalar CHARLAS-MDD</button>`:""}
+   ${pedirInstalar?`<button class="btn hot" style="width:100%" data-act="instalar">📲 Instalar CHARLAS-MDD</button>`:`<p>${esIOS()?"En Safari toca <b>Compartir</b> ⬆️ y luego <b>Agregar a inicio</b>.":pasosAndroid()}</p>`}
    <p class="note" style="margin-top:10px">Instálala una sola vez. <b>Android (Chrome):</b> menú ⋮ → <b>Instalar app</b>.<br><b>iPhone (Safari):</b> botón Compartir ⬆️ → <b>Agregar a inicio</b>.</p></section>`;
 }
 function avisoLeyendo(){ return ui.revisando&&DRV.estado?`<div class="banner"><p style="margin:0">⏳ ${esc(DRV.estado)}</p><p class="note" style="margin:4px 0 0">Solo la primera vez tarda un poco; después abre al instante.</p></div>`:"" }
