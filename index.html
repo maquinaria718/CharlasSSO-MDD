@@ -2360,7 +2360,7 @@ function resumenWA(n,v){
   return out;
 }
 function textoWA(f){
-  return `✅ *Charla SSO de 5 minutos*${f.tipo==="noche"?" · 🌙 Turno de noche":""}\n*Tema:* ${pad(f.n)} · ${temaDe(f.n)}\n*Colaborador:* ${corto(f.por)}\n*Área:* ${AREA_FIJA}\n*Fecha:* ${cap(fCompleto(f.fecha))}${f.asist?`\n*Asistentes:* ${f.asist}`:""}\n\n*Resumen:*\n${resumenWA(f.n,f.vuelta||S.vuelta).map(p=>"• "+p).join("\n")}${(()=>{try{const fe=f.fecha||today, tr=tareasDe(fe), rs=responsablesAts(fe,f.tipo==="noche"?"Noche":"Día",f.por).filter(x=>x[1]); return rs.length?`\n\n*${tr.length>1?"ATS y PDT":"PDT"} les toca a:*\n`+rs.map(([a,p])=>`• ${a}: ${corto(p)}`).join("\n"):""}catch(e){return ""}})()}${(()=>{const c=compDe(f.fecha,f.tipo==="noche"?"noche":"dia");return c?`\n\n🤝 *Compromiso:* ${c.que}\n*Responsable:* ${quienTxt(c.quien)} · se revisa el ${fCorto(c.para)}`:""})()}`;
+  return `✅ *Charla SSO de 5 minutos*${f.tipo==="noche"?" · 🌙 Turno de noche":""}\n*Tema:* ${pad(f.n)} · ${temaDe(f.n)}\n*Colaborador:* ${corto(f.por)}\n*Área:* ${AREA_FIJA}\n*Fecha:* ${cap(fCompleto(f.fecha))}${f.asist?`\n*Asistentes:* ${f.asist}`:""}\n\n*Resumen:*\n${resumenWA(f.n,f.vuelta||S.vuelta).map(p=>"• "+p).join("\n")}${(()=>{const c=compDe(f.fecha,f.tipo==="noche"?"noche":"dia");return c?`\n\n🤝 *Compromiso:* ${c.que}\n*Responsable:* ${quienTxt(c.quien)} · se revisa el ${fCorto(c.para)}`:""})()}`;
 }
 function pedirFoto(n,por,card,tipo,reemplazaId){
   const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
