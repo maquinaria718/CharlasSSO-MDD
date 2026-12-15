@@ -1533,7 +1533,7 @@ function resumenComp(){ return "";
 /* ---------- vistas ---------- */
 function vNoche(){
   const hoyN=histHoy().filter(h=>h.tipo==="noche"||h.tipo==="nocheRepo");
-  if(hoyN.length) return hechoCard(hoyN.map(h=>({...h,tipo:"noche"})));
+  if(hoyN.length) return hechoCard(hoyN.map(h=>({...h,tipo:"noche"})),true);
   const nn=N0(); let n=pendientesN()[0]?.n, sub="";
   if(!n){
     const falta=faltanNoche(); if(!falta.length) return `<div class="card">Vuelta de noche completa.</div>`;
@@ -1650,8 +1650,10 @@ async function cargarFoto(id){
     if(c){c.blob=await dataABlob(c.img);c.url=URL.createObjectURL(c.blob);fotoCache[id]=c;render()}
   }catch(e){}
 }
-function hechoCard(hoy){
-  const p=pendientes()[0]; const pr=p?proyeccion()[p.n]:null;
+function hechoCard(hoy,noche){
+  let p, pr;
+  if(noche){ p=pendientesN()[0]; if(p){ let d=addD(pymd(today),1); for(let k=0;k<14&&!esDiaCharla(d);k++) d=addD(d,1); const fe=ymd(d); const q=filaNoche().find(x=>disponible(x,fe,"Noche")); pr=q?{fecha:fe,por:q}:null; } }
+  else { p=pendientes()[0]; pr=p?proyeccion()[p.n]:null; }
   const xc=hoy.find(x=>x.tipo!=="repaso")||hoy[0];
   return `<section class="banner"><h3>Charla de hoy lista ✓</h3>${xc?compBloque(xc):""}
    ${hoy.map(x=>`<div class="done-line"><span class="n">${pad(x.n)}</span><div style="flex:1"><b>${esc(temaDe(x.n))}</b>${x.tipo==="repaso"?' <span class="st">Repaso</span>':x.tipo==="reposicion"?' <span class="st">Reposición</span>':""}<div class="note">La dio ${esc(corto(x.por))}</div>
