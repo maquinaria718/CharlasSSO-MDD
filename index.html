@@ -718,7 +718,7 @@ function commit(mut,msg){
   if(N0(next).vuelta>prevVN){ const sal=next.fotos.filter(f=>f.tipo==="noche"); next.fotos=next.fotos.filter(f=>f.tipo!=="noche"); borrarFotos(sal.map(f=>f.id)); }
   try{sincronizar(S,next)}catch(e){}
   S=next; cache(); render(); if(msg) toast(msg);
-  if(ref&&!PRUEBA){lastWrite=Date.now();S._ts=lastWrite;const snap=structuredClone(S);chain=chain.then(()=>ref.set(snap)).then(()=>{if(modo!=="compartido"){modo="compartido";render()}}).catch(e=>{sinPermiso(e)})}
+  if(ref&&!PRUEBA&&recibido){lastWrite=Date.now();S._ts=lastWrite;const snap=structuredClone(S);chain=chain.then(()=>ref.set(snap)).then(()=>{if(modo!=="compartido"){modo="compartido";render()}}).catch(e=>{sinPermiso(e)})}
 }
 
 /* ---------- lógica de turnos ---------- */
@@ -1578,7 +1578,7 @@ function responsablesAts(fe,turno,por){
 function bloqueAts(fe,por){
   const tr=tareasDe(fe), turno=ui.turno==="noche"?"Noche":"Día";
   const rs=responsablesAts(fe,turno,por);
-  return `<div class="tag-ats"><div class="tag-lbl">${tr.join(" y ")} de ${turno==="Noche"?"noche":"día"}</div>${rs.map(([a,p])=>`<div class="ats-row"><span>${esc(a)}</span><b>${p?esc(corto(p)):"Sin turno"}</b></div>`).join("")}</div>`;
+  return `<div class="tag-ats"><div class="tag-lbl">${tr.length>1?"El ATS y el PDT":"El PDT"} ${turno==="Noche"?"de noche":"de día"} les toca a:</div>${rs.map(([a,p])=>`<div class="ats-row"><span>${esc(a)}</span><b>${p?esc(corto(p)):"Sin turno"}</b></div>`).join("")}</div>`;
 }
 function tagCard(n,por,sub,acciones,lugar,fe){
   return `<article class="tag" aria-label="Turno de la charla ${pad(n)}">
@@ -1623,9 +1623,9 @@ function vDiaNormal(forz){
 }
 function fotosDe(n,fecha){return S.fotos.filter(f=>f.n===n&&(!fecha||f.fecha===fecha))}
 function bloqueFoto(x){
-  const n=x.n, por=esc(x.por);
-  const cambiar=(id)=>`<button class="btn" data-act="foto" data-n="${n}" data-p="${por}" data-card="1" data-reemplaza="${esc(id||"")}">📷 Cambiar foto</button>`;
-  const quitar=(id)=>`<button class="btn danger" data-act="quitarFoto" data-n="${n}" data-id="${esc(id||"")}">Quitar foto</button>`;
+  const n=x.n, por=esc(x.por), cerrada=!!(x.fecha&&x.fecha<today);
+  const cambiar=(id)=>cerrada?"":`<button class="btn" data-act="foto" data-n="${n}" data-p="${por}" data-card="1" data-reemplaza="${esc(id||"")}">📷 Cambiar foto</button>`;
+  const quitar=(id)=>cerrada?"":`<button class="btn danger" data-act="quitarFoto" data-n="${n}" data-id="${esc(id||"")}">Quitar foto</button>`;
   if(ui.foto&&!ui.foto.enModal&&ui.foto.n===n){
     const f=ui.foto;
     return `${panelFoto(f)}<button class="btn wa wide" data-act="hoyWA" data-n="${n}" data-p="${por}">Enviar por WhatsApp</button>${cambiar(f.id)}${quitar(f.id)}`;
@@ -2354,7 +2354,7 @@ function resumenWA(n,v){
   return out;
 }
 function textoWA(f){
-  return `✅ *Charla SSO de 5 minutos*${f.tipo==="noche"?" · 🌙 Turno de noche":""}\n*Tema:* ${pad(f.n)} · ${temaDe(f.n)}\n*Colaborador:* ${corto(f.por)}\n*Área:* ${AREA_FIJA}\n*Fecha:* ${cap(fCompleto(f.fecha))}${f.asist?`\n*Asistentes:* ${f.asist}`:""}\n\n*Resumen:*\n${resumenWA(f.n,f.vuelta||S.vuelta).map(p=>"• "+p).join("\n")}${(()=>{const c=compDe(f.fecha,f.tipo==="noche"?"noche":"dia");return c?`\n\n🤝 *Compromiso:* ${c.que}\n*Responsable:* ${quienTxt(c.quien)} · se revisa el ${fCorto(c.para)}`:""})()}`;
+  return `✅ *Charla SSO de 5 minutos*${f.tipo==="noche"?" · 🌙 Turno de noche":""}\n*Tema:* ${pad(f.n)} · ${temaDe(f.n)}\n*Colaborador:* ${corto(f.por)}\n*Área:* ${AREA_FIJA}\n*Fecha:* ${cap(fCompleto(f.fecha))}${f.asist?`\n*Asistentes:* ${f.asist}`:""}\n\n*Resumen:*\n${resumenWA(f.n,f.vuelta||S.vuelta).map(p=>"• "+p).join("\n")}${(()=>{try{const fe=f.fecha||today, tr=tareasDe(fe), rs=responsablesAts(fe,f.tipo==="noche"?"Noche":"Día",f.por).filter(x=>x[1]); return rs.length?`\n\n*${tr.length>1?"ATS y PDT":"PDT"} les toca a:*\n`+rs.map(([a,p])=>`• ${a}: ${corto(p)}`).join("\n"):""}catch(e){return ""}})()}${(()=>{const c=compDe(f.fecha,f.tipo==="noche"?"noche":"dia");return c?`\n\n🤝 *Compromiso:* ${c.que}\n*Responsable:* ${quienTxt(c.quien)} · se revisa el ${fCorto(c.para)}`:""})()}`;
 }
 function pedirFoto(n,por,card,tipo,reemplazaId){
   const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
@@ -2723,7 +2723,9 @@ document.addEventListener("click",async e=>{
     case "guardarArea": { const v=($("#areaInp").value||"").trim(); if(!v){toast("Escribe el nombre del área.");break} $("#areaInp").blur(); commit(s=>{s.area=v},"Área guardada"); break; }
     case "foto": pedirFoto(n,t.dataset.p,t.dataset.card==="1",t.dataset.tipo,t.dataset.reemplaza||null); break;
     case "quitarFoto": {
-      const id=t.dataset.id||ui.foto?.id; ui.foto=null;
+      const id=t.dataset.id||ui.foto?.id;
+      { const fo=S.fotos.find(x=>x.id===id); if(fo&&fo.fecha&&fo.fecha<today){toast("La foto de un día que ya pasó no se puede quitar.");break} }
+      ui.foto=null;
       { const fo=S.fotos.find(x=>x.id===id); if(fo) aSheet({accion:"quitarFoto",id:filaId(fo.vuelta,fo.n,"charla")}); }
       if(id){ if(DB) DB.doc("fotos/"+id).delete().catch(()=>{}); delete fotoCache[id]; commit(s=>{s.fotos=s.fotos.filter(f=>f.id!==id)},"Foto quitada. La charla sigue como impartida."); }
       else render();
@@ -2790,7 +2792,7 @@ function supaConfig(){
   try{const c=JSON.parse(localStorage.getItem(LSC)||"null");if(c&&c.url&&c.key)return c}catch(e){}
   return null;
 }
-let lastWrite=0, supaErr="";
+let lastWrite=0, supaErr="", recibido=false;
 function cargarScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("script"));document.head.appendChild(s)})}
 function supaDB(sb){
   const tabla=c=>c==="programa"?"estado":c;
@@ -2966,8 +2968,8 @@ function correccion(){
 function escuchar(){
   let first=true;
   ref.onSnapshot(snap=>{
-    if(!snap.exists){ if(first){first=false;lastWrite=Date.now();const s0={...structuredClone(S),_ts:lastWrite};ref.set(s0).catch(()=>{})} modo="compartido"; render(); return }
-    first=false;
+    if(!snap.exists){ if(first){first=false;recibido=true;lastWrite=Date.now();const s0={...structuredClone(S),_ts:lastWrite};ref.set(s0).catch(()=>{})} modo="compartido"; render(); return }
+    first=false; recibido=true;
     if(snap.metadata.hasPendingWrites) return;
     const d=snap.data();
     if(d&&d._ts&&d._ts<lastWrite) return;
@@ -2991,6 +2993,7 @@ function escuchar(){
   if(!dbN){modo="local";render();return}
   DB=dbN; ref=dbN.doc(DOC_PATH); let first=true;
   ref.onSnapshot(snap=>{
+    recibido=true;
     if(!snap.exists){ if(first){first=false;ref.set(S).catch(()=>{})} modo="compartido"; render(); return }
     first=false;
     if(snap.metadata.hasPendingWrites) return;
