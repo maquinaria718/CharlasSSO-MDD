@@ -1645,11 +1645,13 @@ async function cargarFoto(id){
   try{
     let c=fotoCache[id];
     if(!c){try{const m=JSON.parse(localStorage.getItem(LSF)||"{}");if(m[id])c={...m[id]}}catch(e){}}
+    if(!c){try{const g=await IDB.get("foto:"+id);if(g&&g.img)c={...g}}catch(e){}}
     if(!c&&!DB) return;
-    if(!c){const s=await DB.doc("fotos/"+id).get(); if(s.exists) c={...s.data()};}
+    if(!c){const s=await DB.doc("fotos/"+id).get(); if(s.exists){ c={...s.data()}; try{IDB.put("foto:"+id,{img:c.img,n:c.n,vuelta:c.vuelta,fecha:c.fecha,por:c.por,area:c.area})}catch(e){} }}
     if(c){c.blob=await dataABlob(c.img);c.url=URL.createObjectURL(c.blob);fotoCache[id]=c;render()}
   }catch(e){}
 }
+function precargarFotos(){ try{ (S.fotos||[]).filter(f=>f.fecha===today||f.fecha===ymd(addD(pymd(today),-1))).forEach(f=>{ if(!fotoCache[f.id]) cargarFoto(f.id) }) }catch(e){} }
 function hechoCard(hoy,noche){
   let p, pr;
   if(noche){ p=pendientesN()[0]; if(p){ let d=addD(pymd(today),1); for(let k=0;k<14&&!esDiaCharla(d);k++) d=addD(d,1); const fe=ymd(d); const q=filaNoche().find(x=>disponible(x,fe,"Noche")); pr=q?{fecha:fe,por:q}:null; } }
@@ -2733,7 +2735,16 @@ document.addEventListener("click",async e=>{
       { const fo=S.fotos.find(x=>x.id===id); if(fo&&fo.fecha&&fo.fecha<today){toast("La foto de un día que ya pasó no se puede quitar.");break} }
       ui.foto=null;
       { const fo=S.fotos.find(x=>x.id===id); if(fo) aSheet({accion:"quitarFoto",id:filaId(fo.vuelta,fo.n,"charla")}); }
-      if(id){ if(DB) DB.doc("fotos/"+id).delete().catch(()=>{}); delete fotoCache[id]; commit(s=>{s.fotos=s.fotos.filter(f=>f.id!==id)},"Foto quitada. La charla sigue como impartida."); }
+      if(id){ const fo=S.fotos.find(x=>x.id===id); if(DB) DB.doc("fotos/"+id).delete().catch(()=>{}); delete fotoCache[id]; IDB.del("foto:"+id);
+        try{const m=JSON.parse(localStorage.getItem(LSF)||"{}");delete m[id];localStorage.setItem(LSF,JSON.stringify(m))}catch(e){}
+        commit(s=>{ s.fotos=s.fotos.filter(f=>f.id!==id);
+          if(fo&&fo.fecha===today&&!s.fotos.some(f=>f.n===fo.n&&f.fecha===today&&((f.tipo==="noche")===(fo.tipo==="noche")))){
+            const noche=fo.tipo==="noche";
+            if(noche){ const nn=N0(s); if(nn.reg[fo.n]&&nn.reg[fo.n].fecha===today) delete nn.reg[fo.n]; }
+            else if(s.reg[fo.n]&&s.reg[fo.n].fecha===today) delete s.reg[fo.n];
+            s.hist=s.hist.filter(h=>!(h.n===fo.n&&h.fecha===today&&(noche?/^noche/.test(h.tipo||""):!/^noche/.test(h.tipo||""))));
+            if(s.cover&&s.cover.fecha===today&&s.cover.n===fo.n) s.cover=null;
+          } },"Foto quitada. La charla queda pendiente otra vez."); }
       else render();
       break; }
     case "savedWA": { const c=fotoCache[t.dataset.id]; if(c&&c.blob) enviarWA({...c},c.blob).then(r=>{if(r==="ok")toast("Enviado")}); break; }
@@ -2980,7 +2991,7 @@ function escuchar(){
     const d=snap.data();
     if(d&&d._ts&&d._ts<lastWrite) return;
     if(PRUEBA){ S_REAL=normalize(structuredClone(d)); return }
-    S=normalize(structuredClone(d)); cache(); modo="compartido"; correccion(); render();
+    S=normalize(structuredClone(d)); cache(); modo="compartido"; correccion(); render(); precargarFotos();
   },()=>{if(modo!=="compartido"){modo="local";render()}});
 }
 (async()=>{
