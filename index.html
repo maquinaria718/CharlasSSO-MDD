@@ -2924,6 +2924,14 @@ function agregarAndy(){
     s.fix1214h=true;
   });
 }
+function fotoQuitada1218(){
+  if(S.fix1218) return;
+  commit(s=>{
+    const fe="2026-12-18", nn=N0(s);
+    Object.keys(nn.reg).forEach(k=>{ const r=nn.reg[k]; if(r&&r.fecha===fe&&!(s.fotos||[]).some(f=>f.n===+k&&f.fecha===fe&&f.tipo==="noche")){ delete nn.reg[k]; s.hist=s.hist.filter(h=>!(h.n===+k&&h.fecha===fe&&/^noche/.test(h.tipo||""))); } });
+    s.fix1218=true;
+  });
+}
 function sinAjusteSergio(){
   if(S.fix1214g) return;
   commit(s=>{ s.turnoAj=(s.turnoAj||[]).filter(x=>x.id!=="aj1214"&&!(x.nombre==="SERGIO ALEJANDRO RODAS"&&x.desde==="2026-12-14")); if(s.cover&&s.cover.fecha==="2026-12-14") s.cover=null; s.fix1214g=true; });
@@ -2972,7 +2980,7 @@ function arranque54(){
   });
 }
 function correccion(){
-  alDia1211(); limpiarPruebas1214(); reinicioLunes(); limpiarHist(); arranque54(); limpiar1214f(); sinAjusteSergio(); agregarAndy();
+  alDia1211(); limpiarPruebas1214(); reinicioLunes(); limpiarHist(); arranque54(); limpiar1214f(); sinAjusteSergio(); agregarAndy(); fotoQuitada1218();
   if(!S.fix1212) commit(s=>{s.personas=s.personas.filter(p=>!/^MARIO JESUS/.test(p)); s.mddRep=s.mddRep||{}; if(!s.mddRep["26-27"]) s.mddRep["26-27"]="HENRY DANIEL CHARUC RIAN"; s.fix1212=true});
   if(S.noche&&S.noche.inicio==="2026-12-12"&&!S.hist.some(h=>h.tipo==="noche"&&h.fecha>="2026-12-12")) commit(s=>{N0(s).inicio=ARRANQUE});
   if(S.fix1027||S.vuelta!==1||!S.reg[22]?.ok||S.reg[23]?.ok||today<"2026-10-27") return;
