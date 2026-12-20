@@ -1726,13 +1726,14 @@ let yaInstalada=false; try{yaInstalada=localStorage.getItem("sso-instalada")==="
 const marcarInstalada=()=>{yaInstalada=true;try{localStorage.setItem("sso-instalada","1")}catch(e){}};
 if(enApp()) marcarInstalada();
 try{ if(navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(l=>{if(l&&l.length){marcarInstalada();renderPronto()}}).catch(()=>{}); }catch(e){}
-const instalada=()=>enApp()||yaInstalada;
+const instalada=()=>enApp();
+try{localStorage.removeItem("sso-instalada")}catch(e){}
 const esIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedirInstalar=e;renderPronto()});
 window.addEventListener("appinstalled",()=>{pedirInstalar=null;marcarInstalada();toast("CHARLAS-MDD quedó en tu pantalla de inicio");renderPronto()});
 if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 const esWA=()=>/WhatsApp|FBAN|FBAV|Instagram|; wv\)/i.test(navigator.userAgent);
-function pasosAndroid(){ return esWA()?"Primero toca <b>⋮</b> arriba a la derecha → <b>Abrir en Chrome</b>. Ahí toca <b>⋮</b> → <b>Instalar app</b>.":"Toca <b>⋮</b> (arriba a la derecha) → <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>. Hazlo una sola vez."; }
+function pasosAndroid(){ if(/EdgA\//.test(navigator.userAgent)) return "Toca <b>☰</b> (abajo a la derecha) → <b>Agregar al teléfono</b> o <b>Agregar a la pantalla de inicio</b>. Hazlo una sola vez."; if(/SamsungBrowser/.test(navigator.userAgent)) return "Toca <b>☰</b> (abajo) → <b>Agregar página a</b> → <b>Pantalla de inicio</b>."; return esWA()?"Primero toca <b>⋮</b> arriba a la derecha → <b>Abrir en Chrome</b>. Ahí toca <b>⋮</b> → <b>Instalar app</b>.":"Toca <b>⋮</b> (arriba a la derecha) → <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>. Hazlo una sola vez."; }
 function avisoInstalar(){
   if(instalada()) return "";
   try{if(localStorage.getItem("sso-instalar-no")===today)return ""}catch(e){}
