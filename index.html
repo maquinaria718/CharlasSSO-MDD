@@ -791,7 +791,8 @@ function quienNoche(){
   return filaNoche().find(p=>p!==dia&&disponible(p,today,"Noche"))||null;
 }
 const ARRANQUE="2026-12-14";
-const esDiaCharla=d=>ymd(d)>=ARRANQUE&&d.getDay()!==0&&(d.getDay()!==6||hayTurnos());
+const hayTurnoEl=f=>{try{return S.personas.some(p=>{const t=turnoDe(p,f);return t==="Día"||t==="Noche"})}catch(e){return false}};
+const esDiaCharla=d=>ymd(d)>=ARRANQUE&&(d.getDay()===0?(hayTurnos()&&hayTurnoEl(ymd(d))):(d.getDay()!==6||hayTurnos()));
 function cerrarVueltaEn(s){
   s.filaInicio=filaActual(s);
   { const nn=N0(s); if(!nn.charlas) nn.charlas=s.charlas.slice(); }
@@ -1554,13 +1555,14 @@ function vHoy(){
   const d=nowD(), dia=d.getDay(); let h="";
 
   const hayNoche=hayTurnos()&&S.personas.some(p=>turnoDe(p,today)==="Noche");
-  if(hayNoche&&dia!==0){
+  const domTurno=dia===0&&esDiaCharla(d);
+  if(hayNoche&&(dia!==0||domTurno)){
     h+=`<div class="turno-seg" role="group" aria-label="Turno">${[["dia","☀️ Grupo de día"],["noche","🌙 Grupo de noche"]].map(([k,l])=>`<button aria-pressed="${(ui.turno||"dia")===k}" data-act="turnoVer" data-v="${k}">${l}</button>`).join("")}</div>`;
     if(ui.turno==="noche") return `<div class="stack">${h}${vSeguimiento("noche")}${vNoche()}</div>`;
   }
   h+=vSeguimiento(hayNoche?"dia":null);
   if(S.cierre&&S.cierre.fecha===today) h+=`<div class="banner"><h3>¡Vuelta ${S.cierre.vuelta} cerrada! 🎉</h3><p>Se dieron las ${S.cierre.total||""} charlas. Ahora sigue el catálogo de ${S.charlas.length} charlas, desde la 01.</p></div>`;
-  if(dia===0) h+=vPrevia(); else if(dia===6&&!ui.weekday&&!hayTurnos()) h+=vSabado(); else h+=vDiaNormal(dia===6&&!hayTurnos());
+  if(dia===0&&!domTurno) h+=vPrevia(); else if(dia===0) h+=vDiaNormal(false); else if(dia===6&&!ui.weekday&&!hayTurnos()) h+=vSabado(); else h+=vDiaNormal(dia===6&&!hayTurnos());
   return `<div class="stack">${h}</div>`;
 }
 function tareasDe(fe){ return pymd(fe||today).getDay()===1?["ATS","PDT"]:["PDT"]; }
