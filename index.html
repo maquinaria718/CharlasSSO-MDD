@@ -1583,7 +1583,7 @@ function tagCard(n,por,sub,acciones,lugar,fe){
   return `<article class="tag" aria-label="Turno de la charla ${pad(n)}">
    <div class="tag-head"><span>Charla de hoy</span><span>Faltan ${pendientes().length} de ${TOTAL}</span></div>
    <div class="tag-body"><div class="tag-num">${pad(n)}</div><div class="tag-lbl">Tema</div><div class="tag-tema">${esc(temaDe(n))}</div></div>
-   <div class="tag-who"><div class="tag-lbl">Le toca a</div><div class="tag-name">${esc(por||"Sin responsable asignado")}</div>${sub?`<div class="tag-sub">${sub}</div>`:""}${bloqueAts(fe,por)}<div class="tag-lugar">📍 Esta semana nos reunimos en <b>${esc(lugar||lugarDe(today))}</b></div></div>
+   <div class="tag-who"><div class="tag-lbl">Le toca a</div><div class="tag-name">${esc(por||"Sin responsable asignado")}</div>${sub?`<div class="tag-sub">${sub}</div>`:""}${bloqueAts(fe,por)}<div class="tag-lugar">📍 ${fe&&domingoDe(addD(pymd(fe),-1)).getTime()!==domingoDe(addD(pymd(today),-1)).getTime()?"La próxima semana nos reunimos":"Esta semana nos reunimos"} en <b>${esc(lugar||lugarDe(today))}</b></div></div>
    <div class="tag-actions">${acciones}</div></article>`;
 }
 function panelFoto(f){
@@ -2056,7 +2056,7 @@ const LUGARES_DEF=["Cortadora plasma CNC","Tornos","Maquinaria industrial"];
 function lugarDe(fecha){
   const L=(S.lugares&&S.lugares.lista&&S.lugares.lista.length)?S.lugares.lista:LUGARES_DEF;
   const anc=(S.lugares&&S.lugares.ancla)||"2026-12-06", i0=(S.lugares&&S.lugares.idx)||0;
-  const sem=Math.round((domingoDe(pymd(fecha))-domingoDe(pymd(anc)))/(7*86400000));
+  const sem=Math.round((domingoDe(addD(pymd(fecha),-1))-domingoDe(pymd(anc)))/(7*86400000));
   return L[(((i0+sem)%L.length)+L.length)%L.length];
 }
 const NOCHE_DEF=["Cortadora plasma CNC","Tornos"];
