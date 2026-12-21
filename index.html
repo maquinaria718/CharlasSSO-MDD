@@ -2657,7 +2657,7 @@ document.addEventListener("click",async e=>{
       const idx=Math.max(0,lista.indexOf(nombreSel));
       document.activeElement&&document.activeElement.blur();
       const noche=($("#lugNocheSel").value||"").split("|").filter(x=>lista.includes(x));
-      commit(s=>{s.lugares={lista,ancla:ymd(domingoDe(pymd(today))),idx,noche}},`Esta semana: ${lista[idx]}`); break; }
+      commit(s=>{s.lugares={lista,ancla:ymd(domingoDe(addD(pymd(today),-1))),idx,noche}},`Esta semana: ${lista[idx]}`); break; }
     case "tajQuitar": { const id=t.dataset.id; confirmar("¿Quitar este cambio de turno?","Sí, quitar",()=>commit(s=>{s.turnoAj=(s.turnoAj||[]).filter(x=>x.id!==id)},"Cambio quitado")); break; }
     case "mapaNuevo": { const k=t.dataset.k; const inp=document.getElementById("mn-"+t.dataset.i); const v=(inp&&inp.value||"").trim().toUpperCase().replace(/\s+/g," ");
       if(!v){toast("Escribe el nombre completo.");break}
@@ -2948,6 +2948,14 @@ function agregarAndy(){
     s.fix1214h=true;
   });
 }
+function lugar1221(){
+  if(S.fix1221) return;
+  commit(s=>{
+    const noche=(s.lugares&&Array.isArray(s.lugares.noche))?s.lugares.noche:["Cortadora plasma CNC","Tornos"];
+    s.lugares={lista:["Tornos","Cortadora plasma CNC","Maquinaria industrial"],ancla:"2026-12-20",idx:1,noche};
+    s.fix1221=true;
+  });
+}
 function sinAndy(){
   if(S.fix1220) return;
   commit(s=>{
@@ -3016,7 +3024,7 @@ function arranque54(){
   });
 }
 function correccion(){
-  alDia1211(); limpiarPruebas1214(); reinicioLunes(); limpiarHist(); arranque54(); limpiar1214f(); sinAjusteSergio(); fotoQuitada1218(); sinAndy();
+  alDia1211(); limpiarPruebas1214(); reinicioLunes(); limpiarHist(); arranque54(); limpiar1214f(); sinAjusteSergio(); fotoQuitada1218(); sinAndy(); lugar1221();
   if(!S.fix1212) commit(s=>{s.personas=s.personas.filter(p=>!/^MARIO JESUS/.test(p)); s.mddRep=s.mddRep||{}; if(!s.mddRep["26-27"]) s.mddRep["26-27"]="HENRY DANIEL CHARUC RIAN"; s.fix1212=true});
   if(S.noche&&S.noche.inicio==="2026-12-12"&&!S.hist.some(h=>h.tipo==="noche"&&h.fecha>="2026-12-12")) commit(s=>{N0(s).inicio=ARRANQUE});
   if(S.fix1027||S.vuelta!==1||!S.reg[22]?.ok||S.reg[23]?.ok||today<"2026-10-27") return;
