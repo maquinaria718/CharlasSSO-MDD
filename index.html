@@ -341,6 +341,26 @@ html{font-size:109%}
 .tag-lugar{font-size:1.12rem !important;padding:9px 14px !important}
 .tag-ats{margin-top:12px;border:2px solid var(--navy);border-radius:12px;padding:10px 12px}.tag-ats .tag-lbl{font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
 .ats-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:1.05rem}.ats-row:first-of-type{border-top:0}.ats-row b{text-align:right}
+/* tarjeta compacta: todo el cuadro de la charla cabe sin bajar */
+.tag-head{padding:8px 14px 8px 44px !important;font-size:1rem !important}
+.tag-head::before{left:14px;width:18px;height:18px}
+.tag-body{padding:10px 14px 4px !important;gap:0 12px !important;align-items:center !important}
+.tag-body .tag-lbl{display:none}
+.tag-num{font-size:3.4rem !important;grid-row:auto !important}
+html[data-v="1"] .tag-num{font-size:2.4rem !important}
+.tag-tema{font-size:1.12rem !important;line-height:1.2}
+.tag-who{padding:0 14px 12px !important}
+.tag-who>.tag-lbl{font-size:.85rem;margin-top:2px}
+.tag-name{font-size:clamp(1.3rem,5.6vw,1.65rem) !important;line-height:1.05}
+.tag-sub{font-size:.9rem}
+.tag-ats{margin-top:8px !important;padding:5px 10px !important;border-width:1.5px !important;border-radius:10px !important}
+.tag-ats .tag-lbl{font-size:.74rem !important;margin-bottom:0 !important}
+.ats-row{padding:3px 0 !important;font-size:.95rem !important}
+.tag-lugar{font-size:.98rem !important;padding:6px 10px !important;margin-top:8px !important;display:block !important}
+.tag .btn{min-height:44px;padding-top:8px;padding-bottom:8px}
+.tag .row{gap:8px;margin-top:8px}
+.turno-seg button{padding:7px 8px !important;font-size:1rem}
+.stack{gap:10px}
 </style>
 </head>
 <body><div id="fondo" aria-hidden="true"></div>
@@ -1558,7 +1578,7 @@ function vHoy(){
   const hayNoche=hayTurnos()&&S.personas.some(p=>turnoDe(p,today)==="Noche");
   const domTurno=dia===0&&esDiaCharla(d);
   if(hayNoche&&(dia!==0||domTurno)){
-    h+=`<div class="turno-seg" role="group" aria-label="Turno">${[["dia","☀️ Grupo de día"],["noche","🌙 Grupo de noche"]].map(([k,l])=>`<button aria-pressed="${(ui.turno||"dia")===k}" data-act="turnoVer" data-v="${k}">${l}</button>`).join("")}</div>`;
+    h+=`<div class="turno-seg" role="group" aria-label="Turno">${[["dia","☀️ Día"],["noche","🌙 Noche"]].map(([k,l])=>`<button aria-pressed="${(ui.turno||"dia")===k}" data-act="turnoVer" data-v="${k}">${l}</button>`).join("")}</div>`;
     if(ui.turno==="noche") return `<div class="stack">${h}${vSeguimiento("noche")}${vNoche()}</div>`;
   }
   h+=vSeguimiento(hayNoche?"dia":null);
@@ -1597,7 +1617,7 @@ function panelFoto(f){
 }
 function accionesHoy(n,por,tipo,extra){
   return `<button class="btn hot wide" data-act="foto" data-n="${n}" data-p="${esc(por)}" data-tipo="${tipo}" data-card="1">📷 Agregar foto</button>
-   ${extra}<button class="btn navy" data-act="timer" data-s="300" data-l="Charla ${pad(n)}">Cronómetro 5 min</button>
+   ${extra}<button class="btn navy" data-act="timer" data-s="300" data-l="Charla ${pad(n)}">⏱ 5 min</button>
 `;
 }
 function vDiaNormal(forz){
