@@ -341,6 +341,10 @@ html{font-size:109%}
 .tag-lugar{font-size:1.12rem !important;padding:9px 14px !important}
 .tag-ats{margin-top:12px;border:2px solid var(--navy);border-radius:12px;padding:10px 12px}.tag-ats .tag-lbl{font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
 .ats-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:1.05rem}.ats-row:first-of-type{border-top:0}.ats-row b{text-align:right}
+/* resumen compacto */
+.pts{margin:4px 0 0;padding-left:18px;font-size:.9rem;line-height:1.28}
+.pts li{margin:0 0 2px}
+.cres{padding:12px 14px !important}.cres h3{font-size:1.05rem;margin:0 0 4px}
 /* minuta MDD */
 .minuta h4{margin:16px 0 6px;color:var(--navy);font:800 1.05rem/1.2 var(--display);text-transform:uppercase;letter-spacing:.02em}
 .minuta input,.minuta textarea,.minuta select{width:100%;font:inherit;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;box-sizing:border-box}
@@ -914,9 +918,9 @@ function marcar(s,n,por,tipo="charla"){
   if(tipo==="reposicion"){s.hist.push({vuelta:s.vuelta,n,fecha:today,por,tipo:"reposicion"});intentarCerrar(s);return}
   if(tipo==="noche"){ const nn=N0(s); if(!nn.inicio) nn.inicio=today;
     if(nn.reg[n]?.ok||!listaNoche(s).some(c=>!nn.reg[c.n]?.ok)) s.hist.push({vuelta:nn.vuelta,n,fecha:today,por,tipo:"nocheRepo"});
-    else { nn.reg[n]={ok:true,fecha:today,por}; s.hist.push({vuelta:nn.vuelta,n,fecha:today,por,tipo:"noche"}); }
+    else { nn.reg[n]={ok:true,fecha:today,por,t:Date.now()}; s.hist.push({vuelta:nn.vuelta,n,fecha:today,por,tipo:"noche"}); }
     if(s.coverNoche&&s.coverNoche.fecha===today)s.coverNoche=null; intentarCerrarNoche(s); return}
-  s.reg[n]={ok:true,fecha:today,por};
+  s.reg[n]={ok:true,fecha:today,por,t:Date.now()};
   s.hist.push({vuelta:s.vuelta,n,fecha:today,por,tipo:"charla"});
   if(s.cover&&s.cover.n===n) s.cover=null;
   if(s.hist.length>600) s.hist=s.hist.slice(-600);
@@ -1434,7 +1438,7 @@ document.addEventListener("dblclick",e=>{const b=e.target.closest(".zbox");if(!b
 function docCharla(n,key,vv){
   const keys=paginasCharla(n);
   return `<section><h3 class="sec">Hoja de la charla ${pad(n)}</h3>${visor(key,keys,`Charla ${pad(n)}: ${temaDe(n)}`)}</section>
-   <section class="card"><h3>Resumen para decir al grupo</h3><ul class="pts">${resumen(n,vv||S.vuelta).map(p=>`<li>${esc(p)}</li>`).join("")}</ul></section>`;
+   <section class="card cres"><h3>Resumen para decir al grupo</h3><ul class="pts">${resumen(n,vv||S.vuelta).map(p=>`<li>${esc(p)}</li>`).join("")}</ul></section>`;
 }
 function preguntasHTML(qs,as,key){
   return qs.slice(0,2).map((q,i)=>{
@@ -1720,7 +1724,8 @@ function hechoCard(hoy,noche){
   return `<section class="banner"><h3>Charla de hoy lista ✓</h3>${xc?compBloque(xc):""}
    ${hoy.map(x=>`<div class="done-line"><span class="n">${pad(x.n)}</span><div style="flex:1"><b>${esc(temaDe(x.n))}</b>${x.tipo==="repaso"?' <span class="st">Repaso</span>':x.tipo==="reposicion"?' <span class="st">Reposición</span>':""}<div class="note">La dio ${esc(corto(x.por))}</div>
      <div class="tag-actions" style="padding:10px 0 0">${bloqueFoto(x)}</div></div></div>`).join("")}</section>
-   ${p&&pr?`<section class="card"><div class="tag-lbl">Siguiente: ${fDia(pr.fecha)}</div><h3 style="margin-top:4px">${pad(p.n)} · ${esc(temaDe(p.n))}</h3><p class="muted">Le toca a ${esc(corto(pr.por))}</p></section>`:""}`;
+   ${p&&pr?`<section class="card"><div class="tag-lbl">Siguiente: ${fDia(pr.fecha)}</div><h3 style="margin-top:4px">${pad(p.n)} · ${esc(temaDe(p.n))}</h3><p class="muted">Le toca a ${esc(corto(pr.por))}</p></section>`:""}
+   ${xc?docCharla(xc.n,"c"+xc.n,noche?N0().vuelta:undefined)+grupo(xc.n,`h${xc.n}${noche?"n":""}`):""}`;
 }
 function vPrevia(){
   const p=pendientes()[0]; const pr=p?proyeccion()[p.n]:null;
@@ -2897,12 +2902,12 @@ document.addEventListener("click",async e=>{
       if(gr==="noche"){ if(!listaNoche().some(c=>c.n===N)||!por||!fe){toast("Completa número, colaborador y fecha.");break}
         confirmar(`¿Grupo de noche: dejar la ${pad(N)} como la última, dada por ${esc(titulo(por))} el ${fCorto(fe)}?`,"Sí, corregir",()=>commit(s=>{const nn=N0(s);
           listaNoche(s).forEach(({n:k})=>{ if(k<N){ if(!nn.reg[k]?.ok) nn.reg[k]={ok:true,fecha:null,por:"",nota:"Registrada antes"} } else if(k>N) delete nn.reg[k]; });
-          nn.reg[N]={ok:true,fecha:fe,por}; if(!nn.inicio) nn.inicio=fe; s.hist.push({vuelta:nn.vuelta,n:N,fecha:fe,por,tipo:"noche",nota:"Corrección"});
+          nn.reg[N]={ok:true,fecha:fe,por,manual:true}; if(!nn.inicio) nn.inicio=fe; s.hist.push({vuelta:nn.vuelta,n:N,fecha:fe,por,tipo:"noche",nota:"Corrección"});
         },`Grupo de noche: sigue la ${pad(N+1)}.`)); break; }
       if(!S.charlas.some(c=>c.n===N)||!por||!fe){toast("Completa número, colaborador y fecha.");break}
       confirmar(`¿Grupo de día: dejar la ${pad(N)} como la última, dada por ${esc(titulo(por))} el ${fCorto(fe)}? Después sigue la siguiente.`,"Sí, corregir",()=>commit(s=>{
         s.charlas.forEach(({n:k})=>{ if(k<N){ if(!s.reg[k]?.ok) s.reg[k]={ok:true,fecha:null,por:"",nota:"Registrada antes"} } else if(k>N) delete s.reg[k]; });
-        s.reg[N]={ok:true,fecha:fe,por}; s.hist=s.hist.filter(h=>!(h.vuelta===s.vuelta&&h.n===N&&h.tipo==="charla")); s.hist.push({vuelta:s.vuelta,n:N,fecha:fe,por,tipo:"charla",nota:"Corrección"}); s.cover=null;
+        s.reg[N]={ok:true,fecha:fe,por,manual:true}; s.hist=s.hist.filter(h=>!(h.vuelta===s.vuelta&&h.n===N&&h.tipo==="charla")); s.hist.push({vuelta:s.vuelta,n:N,fecha:fe,por,tipo:"charla",nota:"Corrección"}); s.cover=null;
       },`Listo: la última fue la ${pad(N)}. Sigue la siguiente.`)); break; }
     case "copiaBajar": {
       const blob=new Blob([JSON.stringify({app:"charlas-mdd",fecha:today,estado:S})],{type:"application/json"});
@@ -3194,6 +3199,18 @@ function sinAndy(){
     s.fix1220=true;
   });
 }
+function sinFotoPendiente(){
+  const fe=today, ahora=Date.now(), nn=N0();
+  const tieneFoto=(n,noche)=>(S.fotos||[]).some(f=>f.n===n&&f.fecha===fe&&((f.tipo==="noche")===noche));
+  const quitar=[];
+  Object.keys(S.reg).forEach(k=>{const r=S.reg[k]; if(r&&r.ok&&r.fecha===fe&&!r.manual&&!(r.t&&ahora-r.t<15*60000)&&!tieneFoto(+k,false)) quitar.push([+k,false])});
+  Object.keys(nn.reg||{}).forEach(k=>{const r=nn.reg[k]; if(r&&r.ok&&r.fecha===fe&&!r.manual&&!(r.t&&ahora-r.t<15*60000)&&!tieneFoto(+k,true)) quitar.push([+k,true])});
+  if(!quitar.length) return;
+  commit(s=>{ const n0=N0(s); quitar.forEach(([n,noche])=>{
+    if(noche){ delete n0.reg[n]; s.hist=s.hist.filter(h=>!(h.n===n&&h.fecha===fe&&/^noche/.test(h.tipo||""))); }
+    else { delete s.reg[n]; s.hist=s.hist.filter(h=>!(h.n===n&&h.fecha===fe&&h.tipo==="charla")); if(s.cover&&s.cover.n===n) s.cover=null; }
+  }); });
+}
 function fotoQuitada1218(){
   if(S.fix1218) return;
   commit(s=>{
@@ -3250,7 +3267,7 @@ function arranque54(){
   });
 }
 function correccion(){
-  alDia1211(); limpiarPruebas1214(); reinicioLunes(); limpiarHist(); arranque54(); limpiar1214f(); sinAjusteSergio(); fotoQuitada1218(); sinAndy(); lugar1221();
+  alDia1211(); limpiarPruebas1214(); reinicioLunes(); limpiarHist(); arranque54(); limpiar1214f(); sinAjusteSergio(); fotoQuitada1218(); sinAndy(); lugar1221(); try{ if(recibido||!DB) sinFotoPendiente(); }catch(e){}
   if(!S.fix1212) commit(s=>{s.personas=s.personas.filter(p=>!/^MARIO JESUS/.test(p)); s.mddRep=s.mddRep||{}; if(!s.mddRep["26-27"]) s.mddRep["26-27"]="HENRY DANIEL CHARUC RIAN"; s.fix1212=true});
   if(S.noche&&S.noche.inicio==="2026-12-12"&&!S.hist.some(h=>h.tipo==="noche"&&h.fecha>="2026-12-12")) commit(s=>{N0(s).inicio=ARRANQUE});
   if(S.fix1027||S.vuelta!==1||!S.reg[22]?.ok||S.reg[23]?.ok||today<"2026-10-27") return;
