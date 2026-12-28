@@ -351,6 +351,8 @@ html{font-size:109%}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
 .mbox{border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
 .mrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.minuta input[type=checkbox]{width:22px;height:22px;flex:none;margin:2px 0 0}
+.minuta .chk{display:flex !important;gap:10px;align-items:flex-start;font-weight:500}
 .mrow .chk{display:flex;gap:8px;align-items:flex-start;flex:1;font-weight:500}.mrow .chk input{width:auto;margin-top:4px}
 .mrow select{width:auto;max-width:42%}
 .mrow.asis span{flex:1}.mrow.asis input{width:84px;flex:none}
@@ -361,10 +363,16 @@ html{font-size:109%}
 @media print{
   body.imprimiendo>*:not(#printArea){display:none !important}
   body.imprimiendo #printArea{display:block !important}
-  @page{size:letter;margin:12mm}
+  @page{size:letter;margin:0}
   html,body.imprimiendo{background:#fff !important}
   body.imprimiendo::before,body.imprimiendo::after{display:none !important}
 }
+.ppage{position:relative;width:612pt;height:792pt;overflow:hidden;page-break-after:always;break-after:page;background:#fff}
+.ppage:last-child{page-break-after:auto;break-after:auto}
+.pbg{position:absolute;left:0;top:0;width:612pt;height:792pt}
+.pt{position:absolute;white-space:nowrap;overflow:hidden;font-family:Arial,Helvetica,sans-serif;line-height:11pt;color:#000}
+.pf{position:absolute;object-fit:contain}
+.minuta textarea{resize:none;overflow:hidden;min-height:44px}
 .pmin{font:11px/1.25 Arial,sans-serif;color:#000}
 .phead{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #FE6F17;margin-bottom:8px;padding-bottom:4px}
 .pt1{font:700 20px Arial;color:#162A36}.pt2{font:700 26px Arial;color:#162A36;margin-top:-6px}
@@ -1932,6 +1940,7 @@ function minDe(i){
 function mejorasDe(ini){ return (S.mejoras||[]).filter(z=>z.ini===ini); }
 function mejorasPrevias(ini){ return (S.mejoras||[]).filter(z=>z.ini<ini); }
 function estVis(z){ return (z.estatus==="Nuevo"||z.estatus==="En proceso")&&z.fecha&&z.fecha<today?"Vencido":(z.estatus||"Nuevo"); }
+const nomResp=p=>p==="WALTER XET"?"Walter Xet":(S.personas.includes(p)?corto(p):p);
 function genteMinuta(){ return S.personas.slice().sort((a,b)=>titulo(a).localeCompare(titulo(b))); }
 function quienMin(q){ return (q||[]).map(p=>p==="*EQUIPO*"?"Todo el equipo":titulo(p)).join(", "); }
 function conclusiones(mn){
@@ -1941,7 +1950,7 @@ function conclusiones(mn){
   if(mn.b.sso) t.push(`Se trató el tema de salud y seguridad «${mn.b.sso}»${mn.b.lid?` y el de liderazgo y cultura ética «${mn.b.lid}»`:""}.`);
   const rc=mn.recon.filter(r=>r.quien&&r.quien.length);
   if(rc.length) t.push(`Se reconoció a ${rc.map(r=>quienMin(r.quien)).join("; ")}.`);
-  if(nue.length) t.push(`Se acordaron ${nue.length===1?"una mejora":nue.length+" mejoras"} del entorno laboral: ${nue.map(z=>`${z.acuerdo||z.tema}${z.resp?" (responsable: "+(S.personas.includes(z.resp)?titulo(z.resp):z.resp)+")":""}${z.fecha?", para el "+fCorto(z.fecha):""}`).join("; ")}.`);
+  if(nue.length) t.push(`Se acordaron ${nue.length===1?"una mejora":nue.length+" mejoras"} del entorno laboral: ${nue.map(z=>`${z.acuerdo||z.tema}${z.resp?" (responsable: "+nomResp(z.resp)+")":""}${z.fecha?", para el "+fCorto(z.fecha):""}`).join("; ")}.`);
   if(mn.info) t.push("Se compartió información importante con el equipo.");
   return t.join(" ");
 }
@@ -1963,7 +1972,7 @@ function firmaBtn(ini,k,lbl){
 function vMinuta(i){
   const mn=minDe(i), b=mn.b, ini=b.ini; cargarFirmas(ini);
   const F=(k,v,type="text",ph="")=>`<input type="${type}" data-mf="${k}" data-ini="${ini}" value="${esc(v||"")}" placeholder="${esc(ph)}">`;
-  const T=(k,v,ph="")=>`<textarea rows="3" data-mf="${k}" data-ini="${ini}" placeholder="${esc(ph)}">${esc(v||"")}</textarea>`;
+  const T=(k,v,ph="")=>`<textarea rows="2" data-mf="${k}" data-ini="${ini}" placeholder="${esc(ph)}">${esc(v||"")}</textarea>`;
   const prev=mejorasPrevias(ini);
   const gente=genteMinuta();
   const asist=mn.asist||gente;
@@ -1977,12 +1986,12 @@ function vMinuta(i){
     <label>Fecha${F("fecha",mn.fecha,"date")}</label>
     <label>Supervisor<input type="text" value="${MIN_FIJO.sup}" disabled></label>
     <label>Hora inicio<div class="row">${F("hIni",mn.hIni,"time")}<button class="btn sm" data-act="minHora" data-ini="${ini}" data-k="hIni">Ahora</button></div></label>
-    <label>Caporal${F("caporal",mn.caporal)}</label>
     <label>Hora finalización<div class="row">${F("hFin",mn.hFin,"time")}<button class="btn sm" data-act="minHora" data-ini="${ini}" data-k="hFin">Ahora</button></div></label>
-    <label>Turma${F("turma",mn.turma)}</label>
    </div>
    <h4>1. Seguimiento de la reunión anterior</h4>
-   ${prev.length?prev.map(z=>`<div class="mrow"><label class="chk"><input type="checkbox" data-mseg="${z.id}" data-ini="${ini}" ${mn.seg.includes(z.id)?"checked":""}> <span><b>${esc(z.tema||"Mejora")}</b>${z.acuerdo?` · ${esc(z.acuerdo)}`:""}${z.fecha?` · para ${fCorto(z.fecha)}`:""}</span></label><select data-mest="${z.id}">${optEst(estVis(z))}</select></div>`).join(""):`<p class="note">No hay mejoras de reuniones anteriores.</p>`}
+   ${prev.length?prev.map(z=>`<div class="mbox"><label class="chk"><input type="checkbox" data-mseg="${z.id}" data-ini="${ini}" ${mn.seg.includes(z.id)?"checked":""}> <span><b>${esc(z.tema||"Mejora")}</b>${z.acuerdo?` · ${esc(z.acuerdo)}`:""}${z.resp?` · ${esc(nomResp(z.resp))}`:""}${z.fecha?` · para ${fCorto(z.fecha)}`:""}</span></label>
+     <label>Seguimiento / avance<textarea rows="1" data-mj="avance" data-id="${z.id}">${esc(z.avance||"")}</textarea></label>
+     <label>Estatus<select data-mest="${z.id}">${optEst(estVis(z))}</select></label></div>`).join(""):`<p class="note">Todavía no hay mejoras de reuniones anteriores. Las que agregues en el punto 6 aparecen aquí en la siguiente reunión.</p>`}
    <h4>2. Tema de Salud y Seguridad</h4>${T("sso",mn.sso)}
    <h4>3. Liderazgo y Cultura Ética</h4>${T("lid",mn.lid)}
    <h4>4. Reconocimientos</h4>
@@ -1995,7 +2004,7 @@ function vMinuta(i){
      <label>Tema<input type="text" data-mj="tema" data-id="${z.id}" value="${esc(z.tema||"")}"></label>
      <label>Sugerencias<input type="text" data-mj="sug" data-id="${z.id}" value="${esc(z.sug||"")}"></label>
      <label>Acuerdos<input type="text" data-mj="acuerdo" data-id="${z.id}" value="${esc(z.acuerdo||"")}"></label>
-     <label>Responsable<select data-mj="resp" data-id="${z.id}"><option value="">Elegir…</option>${gente.map(p=>`<option value="${esc(p)}" ${z.resp===p?"selected":""}>${esc(titulo(p))}</option>`).join("")}</select></label>
+     <label>Responsable<select data-mj="resp" data-id="${z.id}"><option value="">Elegir…</option><option value="WALTER XET" ${z.resp==="WALTER XET"?"selected":""}>Walter Xet</option>${gente.slice().sort((a,c)=>corto(a).localeCompare(corto(c))).map(p=>`<option value="${esc(p)}" ${z.resp===p?"selected":""}>${esc(corto(p))}</option>`).join("")}</select></label>
      <div class="row"><label style="flex:1">Fecha estimada<input type="date" data-mj="fecha" data-id="${z.id}" value="${esc(z.fecha||"")}"></label>
      <label style="flex:1">Estatus<select data-mj="estatus" data-id="${z.id}">${optEst(z.estatus||"Nuevo")}</select></label></div>
      <button class="link mini" data-act="minMejQuitar" data-id="${z.id}">Quitar</button></div>`).join("")}
@@ -2012,6 +2021,9 @@ function vMinuta(i){
    ${asist.map(p=>`<div class="mrow asis"><span><b>${esc(titulo(p))}</b></span><input type="text" inputmode="numeric" placeholder="Ficha" data-ficha="${esc(p)}" value="${esc((S.fichas||{})[p]||"")}">${firmaBtn(ini,p,titulo(p))}</div>`).join("")}
   </section>`;
 }
+function autoAlto(el){ el.style.height="auto"; el.style.height=(el.scrollHeight+2)+"px"; }
+document.addEventListener("input",e=>{ if(e.target&&e.target.tagName==="TEXTAREA"&&e.target.closest(".minuta")) autoAlto(e.target); });
+new MutationObserver(()=>{ document.querySelectorAll(".minuta textarea").forEach(t=>{ if(!t.dataset.al){ t.dataset.al=1; requestAnimationFrame(()=>autoAlto(t)); } }); }).observe(document.documentElement,{childList:true,subtree:true});
 function setMin(ini,fn){ commit(s=>{ s.minutas=s.minutas||{}; s.minutas[ini]=s.minutas[ini]||{}; fn(s.minutas[ini],s); }); }
 function quieto(fn){ silencio=true; try{fn()}finally{silencio=false} try{ const i=ui.mddIdx, c=document.querySelector(".mconc"); if(c&&MDDL[i]) c.textContent=conclusiones(minDe(i)); }catch(e){} }
 document.addEventListener("change",e=>{
@@ -2036,42 +2048,38 @@ function abrirFirma(ini,k,lbl){
   box.querySelector("#fCancel").onclick=()=>box.remove();
   box.querySelector("#fOk").onclick=()=>{ if(!hay){toast("Firma primero.");return} const o=document.createElement("canvas"); o.width=300; o.height=110; o.getContext("2d").drawImage(cv,0,0,300,110); guardarFirma(ini,k,o.toDataURL("image/png")); box.remove(); };
 }
+function _mc(){ return _mc.c||(_mc.c=document.createElement("canvas").getContext("2d")); }
+function anchoPt(t,f){ const c=_mc(); c.font=`${f}pt Arial`; return c.measureText(t).width*0.75; }
+function envolverPt(t,w,f){ const out=[]; String(t||"").split(/\n/).forEach(par=>{ let l=""; par.split(/\s+/).filter(Boolean).forEach(p=>{ const z=l?l+" "+p:p; if(anchoPt(z,f)<=w) l=z; else { if(l) out.push(l); l=p; } }); out.push(l); }); return out.filter((x,i,a)=>x||a.length===1); }
+function fuenteLineas(t,w,n,max=7.5,min=4.5){ let f=max; while(f>min&&envolverPt(t,w,f).length>n) f-=0.25; return f; }
+function fuenteUna(t,w,max=7.5,min=4){ let f=max; while(f>min&&anchoPt(t,f)>w) f-=0.25; return f; }
 function htmlMinuta(i){
   const mn=minDe(i), b=mn.b, ini=b.ini, seg=(S.mejoras||[]).filter(z=>mn.seg.includes(z.id)), mej=mejorasDe(ini);
-  const L=(arr,n)=>{const a=arr.slice(); while(a.length<n) a.push(""); return a.map(x=>`<tr><td colspan="5">${x}</td></tr>`).join("")};
-  const parr=t=>esc(t||"").split(/\n+/).filter(Boolean);
-  const sec=(tit,rows)=>`<table class="pm"><tr><th colspan="5">${tit}</th></tr>${rows}</table>`;
-  const rec=mn.recon.filter(r=>(r.quien&&r.quien.length)||r.razon); while(rec.length<3) rec.push({});
-  const mj=mej.slice(); while(mj.length<3) mj.push({});
+  const T=(x,y,w,t,max=7.5)=>t?`<div class="pt" style="left:${x}pt;top:${y}pt;width:${w}pt;font-size:${fuenteUna(t,w,max)}pt">${esc(t)}</div>`:"";
+  const B=(x,y,w,rows,t,rh=11)=>{ if(!t) return ""; const f=fuenteLineas(t,w,rows); const L=envolverPt(t,w,f).slice(0,rows); return L.map((l,k)=>`<div class="pt" style="left:${x}pt;top:${y+k*rh}pt;width:${w}pt;font-size:${f}pt">${esc(l)}</div>`).join(""); };
+  const I=(x,y,w,h,k)=>FIRMAS[k]?`<img class="pf" src="${FIRMAS[k]}" style="left:${x}pt;top:${y}pt;width:${w}pt;height:${h}pt">`:"";
+  const nomR=p=>p==="WALTER XET"?"Walter Xet":(S.personas.includes(p)?corto(p):p);
+  let h1="";
+  h1+=T(106,102.5,240,MIN_FIJO.region)+T(400,102.5,180,String(mn.no||""))+T(157,116.5,190,MIN_FIJO.jefe)+T(380,117,200,mn.fecha?cap(fCompleto(mn.fecha)):"")
+     +T(84,131.5,260,MIN_FIJO.sup)+T(396,132,40,mn.hIni)+T(502,132,80,mn.hFin);
+  seg.slice(0,3).forEach((z,k)=>{ h1+=T(44,177+k*11,538,`${z.tema||""}${z.acuerdo?" – "+z.acuerdo:""}${z.avance?" · Seguimiento: "+z.avance:""} · ${estVis(z)}`); });
+  h1+=B(44,228,538,3,mn.sso)+B(44,279,538,3,mn.lid);
+  mn.recon.filter(r=>(r.quien&&r.quien.length)||r.razon).slice(0,3).forEach((r,k)=>{ h1+=T(44,345+k*11,170,quienMin(r.quien))+T(221,345+k*11,360,r.razon||""); });
+  h1+=B(44,396,538,3,mn.info,11.3);
+  mej.slice(0,3).forEach((z,k)=>{ const y=463+k*11; h1+=T(43,y,86,z.tema||"")+T(135,y,79,z.sug||"")+T(220,y,129,z.acuerdo||"")+T(355,y,134,z.resp?nomR(z.resp):"")+T(495,y,88,z.fecha?fCorto(z.fecha)+" · "+estVis(z):""); });
+  h1+=B(44,518,538,3,conclusiones(mn))+B(44,574,538,3,mn.sug);
+  h1+=T(220,625.5,360,titulo(MIN_FIJO.rep))+I(55,644,100,30,"_rep")+I(254,644,100,30,"_sup")+I(459,644,100,30,"_jefe");
   const asist=mn.asist||genteMinuta();
-  const fi=k=>FIRMAS[k]?`<img src="${FIRMAS[k]}">`:"";
-  const filas=asist.map(p=>`<tr><td>${esc(titulo(p))}</td><td>${esc((S.fichas||{})[p]||"")}</td><td class="fz">${fi(p)}</td></tr>`).join("")+Array(Math.max(0,28-asist.length)).fill('<tr><td>&nbsp;</td><td></td><td class="fz"></td></tr>').join("");
-  return `<div class="pmin">
-  <div class="phead"><div><div class="pt1">Minuta</div><div class="pt2">momentos de diálogo</div></div><div class="plogo"><img src="${LOGO_PT}"></div></div>
-  <table class="pm hd"><tr><td><b>Región / Proceso:</b> ${MIN_FIJO.region}</td><td colspan="2"><b>Reunión No.</b> ${esc(mn.no)}</td></tr>
-   <tr><td><b>Jefe de Región / Jefe de Proceso:</b> ${MIN_FIJO.jefe}</td><td colspan="2"><b>Fecha:</b> ${mn.fecha?fCompleto(mn.fecha):""}</td></tr>
-   <tr><td><b>Supervisor:</b> ${MIN_FIJO.sup}</td><td><b>Hora inicio:</b> ${esc(mn.hIni)}</td><td><b>Hora finalización:</b> ${esc(mn.hFin)}</td></tr>
-   <tr><td><b>Caporal:</b> ${esc(mn.caporal)}</td><td colspan="2"><b>Turma:</b> ${esc(mn.turma)}</td></tr></table>
-  ${sec("1.- Seguimiento de la Reunión Anterior:",L(seg.map(z=>`${esc(z.tema||"")}${z.acuerdo?" – "+esc(z.acuerdo):""}${z.fecha?" · "+fCorto(z.fecha):""} · <b>${estVis(z)}</b>`),3))}
-  ${sec("2.- Tema de Salud y Seguridad:",L(parr(mn.sso),3))}
-  ${sec("3.- Liderazgo y Cultura Ética:",L(parr(mn.lid),3))}
-  <table class="pm"><tr><th colspan="2">4.- Reconocimientos:</th></tr><tr><td class="c"><b>Personas/Equipo reconocidos:</b></td><td><b>Razón reconocimiento:</b></td></tr>${rec.map(r=>`<tr><td>${esc(quienMin(r.quien))}</td><td>${esc(r.razon||"")}</td></tr>`).join("")}</table>
-  ${sec("5.- Información Importante:",L(parr(mn.info),3))}
-  <table class="pm"><tr><th colspan="5">6.- Mejora del entorno laboral:</th></tr><tr class="c"><td><b>Tema</b></td><td><b>Sugerencias</b></td><td><b>Acuerdos</b></td><td><b>Responsable</b></td><td><b>Fecha</b></td></tr>${mj.map(z=>`<tr><td>${esc(z.tema||"")}</td><td>${esc(z.sug||"")}</td><td>${esc(z.acuerdo||"")}</td><td>${z.resp?esc(S.personas.includes(z.resp)?titulo(z.resp):z.resp):""}</td><td>${z.fecha?fCorto(z.fecha)+" · "+estVis(z):""}</td></tr>`).join("")}</table>
-  ${sec("7.- Conclusiones:",`<tr><td colspan="5" class="tall">${esc(conclusiones(mn))}</td></tr>`)}
-  ${sec("8.- Temas Sugeridos próxima reunión:",L(parr(mn.sug),3))}
-  <table class="pm"><tr><td style="width:40%"><b>Nombre del Representante de la Mejora:</b></td><td>${esc(titulo(MIN_FIJO.rep))}</td></tr></table>
-  <div class="pfir"><div>${fi("_rep")}<span>Firma Representante de la Mejora</span></div><div>${fi("_sup")}<span>Firma Supervisor o Jefe</span></div><div>${fi("_jefe")}<span>Firma Jefe Inmediato</span></div></div>
-  <div class="pbreak"></div>
-  <div class="psub">Asistentes/Equipo (Área de Trabajo):</div>
-  <table class="pm asis"><tr class="c"><td><b>Nombre completo</b></td><td style="width:16%"><b>Ficha</b></td><td style="width:30%"><b>Firma</b></td></tr>${filas}</table></div>`;
+  let h2=""; asist.slice(0,33).forEach((p,k)=>{ const y=61+k*15.05; h2+=T(44,y+1.5,300,titulo(p),8)+T(350,y+1.5,90,(S.fichas||{})[p]?"Ficha: "+(S.fichas||{})[p]:"",8)+I(470,y+0.5,95,13.5,p); });
+  return `<div class="ppage"><img class="pbg" src="plantilla/minuta-1.jpg">${h1}</div><div class="ppage"><img class="pbg" src="plantilla/minuta-2.jpg">${h2}</div>`;
 }
 async function imprimirMinuta(i){
   await cargarFirmas(MDDL[i].ini);
   let p=document.getElementById("printArea"); if(!p){p=document.createElement("div");p.id="printArea";document.body.appendChild(p)}
   p.innerHTML=htmlMinuta(i); document.body.classList.add("imprimiendo");
+  try{ await Promise.all([...p.querySelectorAll("img")].map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r}))); }catch(e){}
   const fin=()=>{document.body.classList.remove("imprimiendo"); window.removeEventListener("afterprint",fin)};
-  window.addEventListener("afterprint",fin); setTimeout(()=>window.print(),300); setTimeout(fin,60000);
+  window.addEventListener("afterprint",fin); setTimeout(()=>window.print(),150); setTimeout(fin,60000);
 }
 
 function renombrarEstado(s,viejo,nuevo){
