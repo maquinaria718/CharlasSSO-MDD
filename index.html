@@ -342,9 +342,7 @@ html{font-size:109%}
 .tag-ats{margin-top:12px;border:2px solid var(--navy);border-radius:12px;padding:10px 12px}.tag-ats .tag-lbl{font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
 .ats-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:1.05rem}.ats-row:first-of-type{border-top:0}.ats-row b{text-align:right}
 /* resumen compacto */
-.pts{margin:4px 0 0;padding-left:18px;font-size:.9rem;line-height:1.28}
-.pts li{margin:0 0 2px}
-.cres{padding:12px 14px !important}.cres h3{font-size:1.05rem;margin:0 0 4px}
+.pts li{margin:4px 0}
 /* minuta MDD */
 .minuta h4{margin:16px 0 6px;color:var(--navy);font:800 1.05rem/1.2 var(--display);text-transform:uppercase;letter-spacing:.02em}
 .minuta input,.minuta textarea,.minuta select{width:100%;font:inherit;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;box-sizing:border-box}
@@ -1438,7 +1436,7 @@ document.addEventListener("dblclick",e=>{const b=e.target.closest(".zbox");if(!b
 function docCharla(n,key,vv){
   const keys=paginasCharla(n);
   return `<section><h3 class="sec">Hoja de la charla ${pad(n)}</h3>${visor(key,keys,`Charla ${pad(n)}: ${temaDe(n)}`)}</section>
-   <section class="card cres"><h3>Resumen para decir al grupo</h3><ul class="pts">${resumen(n,vv||S.vuelta).map(p=>`<li>${esc(p)}</li>`).join("")}</ul></section>`;
+   <section class="card cres"><h3>Resumen para decir al grupo</h3><ul class="pts">${resumenWA(n,vv||S.vuelta).map(p=>`<li>${esc(p)}</li>`).join("")}</ul></section>`;
 }
 function preguntasHTML(qs,as,key){
   return qs.slice(0,2).map((q,i)=>{
@@ -2598,14 +2596,12 @@ async function blobPequeno(cv){
 const aDataURL=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
 function corta(p){ p=String(p); if(p.length<=110) return p; const c=p.slice(0,110); const k=Math.max(c.lastIndexOf(". "),c.lastIndexOf("; "),c.lastIndexOf(", ")); return (k>60?c.slice(0,k):c.slice(0,c.lastIndexOf(" ")))+"…" }
 function resumenWA(n,v){
-  const pts=resumen(n,v).map(p=>String(p).replace(/\s+/g," ").trim()).filter(Boolean);
+  // resumen corto: pocas ideas, cada una completa (sin cortar palabras)
+  const pts=resumen(n,v).map(p=>String(p).replace(/\s+/g," ").trim().replace(/^[A-Za-z]?\.?\d+(\.\d+)*\)\s*/,"")).filter(Boolean).map(p=>{
+    const m=p.match(/^.{25,}?[.;!?](?=\s|$)/); let x=(m&&p.length>130)?m[0]:p; x=x.replace(/[;,:]$/,"."); if(!/[.!?]$/.test(x)) x+="."; return x; });
   const out=[]; let tot=0;
-  for(const p of pts){
-    let x=p; const m=p.match(/^.{40,}?[.;](?=\s|$)/); if(m&&p.length>170) x=m[0];
-    x=x.replace(/[;,:]$/,"."); if(!/[.!?]$/.test(x)) x+=".";
-    if(out.length&&tot+x.length>430) break;
-    out.push(x); tot+=x.length; if(out.length>=6) break;
-  }
+  for(const x of pts){ if(x.length>170&&pts.some(y=>y.length<=170)) continue; if(out.length&&tot+x.length>280) continue; out.push(x); tot+=x.length; if(out.length>=3) break; }
+  if(!out.length&&pts.length) out.push(pts[0]);
   return out;
 }
 function textoWA(f){
