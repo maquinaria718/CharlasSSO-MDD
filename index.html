@@ -1311,7 +1311,13 @@ async function procesarTurnos(bytes){
   return areas;
 }
 function domingoDe(d){return addD(d,-d.getDay())}
+const MI_SIN_NOCHE="2026-12-27";
 function turnoCal(nombreCal,area,fecha){
+  const v=turnoCal0(nombreCal,area,fecha);
+  if(v&&area.area==="Maquinaria industrial"&&fecha>=MI_SIN_NOCHE&&/noche/i.test(v)) return "Día";
+  return v;
+}
+function turnoCal0(nombreCal,area,fecha){
   if(area.porFecha){ const m=area.porFecha[nombreCal]; return m?(m[fecha]||null):null; }
   const b0=area.bloques.find(b=>b.inicio); if(!b0) return null;
   const L=Math.max(area.ciclo||area.bloques.length,1);
@@ -1623,7 +1629,7 @@ const AREAS_ATS=[["Maquinado","Torno"],["Cortadora plasma CNC","Cortadora plasma
 function responsablesAts(fe,turno,por){
   fe=fe||today; const m=hayTurnos()?mapaTurnos():{}; const nc=hayTurnos()?nombresCalendario():[];
   const dn=Math.round((pymd(fe)-pymd("2026-12-14"))/86400000);
-  return AREAS_ATS.map(([ar,lab])=>{
+  return AREAS_ATS.filter(([ar])=>!(turno==="Noche"&&ar==="Maquinaria industrial"&&fe>=MI_SIN_NOCHE)).map(([ar,lab])=>{
     const gente=[]; nc.filter(x=>x.area===ar).forEach(x=>{const p=m[ar+"|"+x.nombre]; if(p&&S.personas.includes(p)&&!gente.includes(p)&&turnoDe(p,fe)===turno&&!ausente(p,fe)) gente.push(p)});
     let r=null; if(por&&gente.includes(por)) r=por; else if(gente.length) r=gente[((dn%gente.length)+gente.length)%gente.length];
     return [lab,r];
