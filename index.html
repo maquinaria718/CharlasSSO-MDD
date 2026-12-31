@@ -1793,7 +1793,8 @@ function avisoPuesta(){
 }
 /* ---------- instalar en la pantalla de inicio ---------- */
 let pedirInstalar=null;
-const enApp=()=>{try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: minimal-ui)").matches||navigator.standalone===true}catch(e){return false}};
+const EN_APK=/CharlasSSOApp/.test(navigator.userAgent)&&!!window.AndroidApp;
+const enApp=()=>{try{if(EN_APK) return true; return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: minimal-ui)").matches||navigator.standalone===true}catch(e){return false}};
 let yaInstalada=false; try{yaInstalada=localStorage.getItem("sso-instalada")==="1"}catch(e){}
 const marcarInstalada=()=>{yaInstalada=true;try{localStorage.setItem("sso-instalada","1")}catch(e){}};
 if(enApp()) marcarInstalada();
@@ -2419,6 +2420,24 @@ document.addEventListener("focusout",()=>{if(pendingRender){pendingRender=false;
 
 /* ---------- modal, toast, timer ---------- */
 function openModal(html,cls){ui.verN=null;const m=$("#modal");m.className="modal "+(cls||"");$("#sheet").innerHTML=html;m.hidden=false;restaurarScroll($("#sheet"));setTimeout(()=>$("#sheet button")?.focus({preventScroll:true}),30)}
+/* ---- Puente con la app de Android (APK). En Chrome no hace nada. ---- */
+if(EN_APK){
+  const aB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=rej;r.readAsDataURL(b)});
+  navigator.canShare=()=>true;
+  navigator.share=async (d)=>{ const t=[d&&d.text,d&&d.url].filter(Boolean).join("\n");
+    if(d&&d.files&&d.files.length){ const f=d.files[0]; AndroidApp.shareFile(await aB64(f),f.type||"image/jpeg",f.name||"imagen.jpg",t); }
+    else AndroidApp.shareText(t); };
+  const clickOrig=HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click=function(){ const h=this.href||"";
+    if(this.hasAttribute("download")&&(h.startsWith("blob:")||h.startsWith("data:"))){ const nom=this.getAttribute("download")||"archivo";
+      fetch(h).then(r=>r.blob()).then(async b=>AndroidApp.saveFile(await aB64(b),b.type||"application/octet-stream",nom)).catch(()=>toast("No se pudo guardar el archivo.")); return; }
+    return clickOrig.call(this); };
+  window.print=()=>AndroidApp.print();
+  window.__atras=()=>{ try{ if(!$("#modal").hidden){closeModal();render();return true}
+    const m=document.querySelector("body>.modal[style]"); if(m){m.remove();return true}
+    if(tab==="mdd"&&ui.mddVista&&ui.mddVista!=="semana"){ui.mddVista="semana";render();window.scrollTo(0,0);return true}
+    if(tab!=="charlas"){tab="charlas";render();window.scrollTo(0,0);return true} }catch(e){} return false; };
+}
 function closeModal(){$("#modal").hidden=true;if(ui.foto&&ui.foto.enModal)ui.foto=null}
 $("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#modal").hidden)closeModal()});

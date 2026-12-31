@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'gt.maquinaria.charlassso'
+    compileSdk 34
+    defaultConfig {
+        applicationId "gt.maquinaria.charlassso"
+        minSdk 24
+        targetSdk 34
+        versionCode (System.getenv("VERSION_CODE") ?: "1").toInteger()
+        versionName "1." + (System.getenv("VERSION_CODE") ?: "1")
+    }
+    signingConfigs {
+        release {
+            // La llave NO está en el repositorio: GitHub Actions la crea desde los secretos.
+            def ks = file(System.getenv("KEYSTORE_PATH") ?: "release.jks")
+            if (ks.exists()) {
+                storeFile ks
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS") ?: "charlas"
+                keyPassword System.getenv("KEY_PASSWORD") ?: System.getenv("KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

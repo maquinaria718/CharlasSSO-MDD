@@ -1,0 +1,82 @@
+name: Compilar APK
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Recuperar la llave de firma guardada (privada, fuera del repositorio)
+        uses: actions/cache@v4
+        with:
+          path: ~/.firma-apk
+          key: firma-apk-charlas-v1
+
+      - name: Llave de firma (nunca se sube al repositorio)
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p ~/.firma-apk
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "Usando la llave de los secretos del repositorio"
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          else
+            if [ ! -f ~/.firma-apk/release.jks ]; then
+              echo "Creando una llave nueva (se guarda en la cache privada de Actions)"
+              openssl rand -hex 20 > ~/.firma-apk/pass
+              keytool -genkeypair -keystore ~/.firma-apk/release.jks -alias charlas -keyalg RSA -keysize 2048 -validity 10000 \
+                -storepass "$(cat ~/.firma-apk/pass)" -keypass "$(cat ~/.firma-apk/pass)" -dname "CN=Charlas SSO, O=Maquinaria, C=GT"
+            fi
+            cp ~/.firma-apk/release.jks "$RUNNER_TEMP/release.jks"
+            P="$(cat ~/.firma-apk/pass)"; echo "::add-mask::$P"; echo "KEYSTORE_PASSWORD=$P" >> "$GITHUB_ENV"
+          fi
+
+      - name: Compilar
+        working-directory: android
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          KEY_ALIAS: charlas
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle --no-daemon assembleRelease
+
+      - name: Borrar la llave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CharlasSSO-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Publicar en GitHub Pages
+        run: |
+          mkdir -p descargas
+          cp android/app/build/outputs/apk/release/app-release.apk descargas/CharlasSSO.apk
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add descargas/CharlasSSO.apk
+          git commit -m "APK versión ${{ github.run_number }}" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
