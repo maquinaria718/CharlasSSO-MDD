@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths: ['android/**', '.github/workflows/apk.yml']
   workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * 1'   # cada lunes: mantiene viva la llave guardada
 
 permissions:
   contents: write
@@ -25,7 +27,8 @@ jobs:
           gradle-version: '8.7'
 
       - name: Recuperar la llave de firma guardada (privada, fuera del repositorio)
-        uses: actions/cache@v4
+        id: llave
+        uses: actions/cache/restore@v4
         with:
           path: ~/.firma-apk
           key: firma-apk-charlas-v1
@@ -51,7 +54,15 @@ jobs:
             P="$(cat ~/.firma-apk/pass)"; echo "::add-mask::$P"; echo "KEYSTORE_PASSWORD=$P" >> "$GITHUB_ENV"
           fi
 
+      - name: Guardar la llave (solo la primera vez)
+        if: steps.llave.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.firma-apk
+          key: firma-apk-charlas-v1
+
       - name: Compilar
+        if: github.event_name != 'schedule'
         working-directory: android
         env:
           KEYSTORE_PATH: ${{ runner.temp }}/release.jks
@@ -67,11 +78,13 @@ jobs:
         run: rm -f "$RUNNER_TEMP/release.jks"
 
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'schedule'
         with:
           name: CharlasSSO-apk
           path: android/app/build/outputs/apk/release/app-release.apk
 
       - name: Publicar en GitHub Pages
+        if: github.event_name != 'schedule'
         run: |
           mkdir -p descargas
           cp android/app/build/outputs/apk/release/app-release.apk descargas/CharlasSSO.apk
